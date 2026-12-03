@@ -73,13 +73,28 @@ Essa arquitetura é uma proposta inicial de baixo custo. Deve incluir backups ex
 
 ## 8. Variáveis de ambiente
 
-Exemplo de variável pública:
+Exemplo de variáveis públicas:
 
 ```env
 VITE_API_URL=https://api.seudominio.com
+VITE_ENABLE_MOCK=false
 ```
 
 Variáveis com prefixo `VITE_` são incorporadas ao código entregue ao navegador. Nunca colocar senhas, chaves privadas, client secrets ou tokens secretos nelas.
+
+### Back-end simulado (mock)
+
+`VITE_ENABLE_MOCK=true` ativa um back-end simulado em memória, útil para desenvolver e testar o login enquanto a API real não está disponível. O mock fica restrito ao ambiente de desenvolvimento local e não deve ser habilitado em produção.
+
+Contas disponíveis (senha `mock123`):
+
+| Papel | E-mail |
+|---|---|
+| Owner | `lucas@dev.blog` |
+| Admin | `admin@dev.blog` |
+| Visitante | `visitor@dev.blog` |
+
+Com o mock desabilitado, a autenticação retorna um erro explícito informando que o serviço real ainda não está implementado.
 
 ## 9. Critérios para adicionar dependências
 

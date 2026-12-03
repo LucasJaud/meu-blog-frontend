@@ -7,7 +7,6 @@ import { HomePage } from "../../pages/home-page";
 import { ArticlesPage } from "../../pages/articles-page";
 import { ArticlePage } from "../../pages/article-page";
 import { AboutPage } from "../../pages/about-page";
-import { LoginPage } from "../../pages/login-page";
 import { NotFoundPage } from "../../pages/not-found-page";
 
 export const router = createBrowserRouter([
@@ -34,7 +33,13 @@ export const router = createBrowserRouter([
       },
       {
         path: "login",
-        element: <LoginPage />,
+        lazy: async () => {
+          const { LoginPage } = await import(
+            "../../pages/login-page"
+          );
+
+          return { Component: LoginPage };
+        },
       },
     ],
   },

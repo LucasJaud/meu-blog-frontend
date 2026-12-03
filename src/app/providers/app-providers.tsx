@@ -5,6 +5,8 @@ import {
   QueryClientProvider,
 } from "@tanstack/react-query";
 
+import { AuthProvider } from "@/features/auth/context/auth-provider";
+
 import { ThemeProvider } from "./theme-provider";
 
 interface AppProvidersProps {
@@ -28,7 +30,7 @@ export function AppProviders({ children }: AppProvidersProps) {
   return (
     <ThemeProvider>
       <QueryClientProvider client={queryClient}>
-        {children}
+        <AuthProvider>{children}</AuthProvider>
       </QueryClientProvider>
     </ThemeProvider>
   );
