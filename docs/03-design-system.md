@@ -54,6 +54,13 @@ O objetivo é transmitir uma identidade tecnológica, moderna e minimalista, sem
 | Warning | `#B45309` | Avisos |
 | Danger | `#B91C1C` | Erros e ações destrutivas |
 
+### 2.3. Overlay
+
+| Tema | Cor | Aplicação |
+|---|---|---|
+| Dark | `rgb(0 0 0 / 0.6)` | Fundo de modais e diálogos |
+| Light | `rgb(15 23 42 / 0.35)` | Fundo de modais e diálogos |
+
 ## 3. Tipografia
 
 Serão utilizadas duas famílias tipográficas.
@@ -303,6 +310,8 @@ Evitar animações excessivas que prejudiquem a leitura ou o desempenho.
 - Utilizar shadcn/ui como base para componentes de interface quando adequado.
 - Manter consistência entre Dark e Light.
 - Não introduzir novos padrões visuais sem necessidade ou justificativa.
+- No código, o token `Secondary` (texto) é implementado por `--secondary-foreground`; `--secondary` segue a convenção de superfície do shadcn/ui.
+- O hover de ações principais utiliza o token `Primary Hover`, não uma variação de opacidade do `Primary`.
 
 ## 13. Referência visual
 

@@ -17,10 +17,11 @@
   --card: #FFFFFF;
   --card-foreground: #0F172A;
 
-  --popover: #FFFFFF;
+  --popover: #F1F5F9;
   --popover-foreground: #0F172A;
 
   --primary: #15803D;
+  --primary-hover: #166534;
   --primary-foreground: #FFFFFF;
 
   --secondary: #F1F5F9;
@@ -42,6 +43,7 @@
   /* Tokens adicionais do blog */
   --surface: #FFFFFF;
   --elevated: #F1F5F9;
+  --overlay: rgb(15 23 42 / 0.35);
   --link: #2563EB;
   --warning: #B45309;
   --danger: #B91C1C;
@@ -66,6 +68,7 @@
   --popover-foreground: #F9FAFB;
 
   --primary: #4ADE80;
+  --primary-hover: #22C55E;
   --primary-foreground: #052E16;
 
   --secondary: #1F2937;
@@ -87,6 +90,7 @@
   /* Tokens adicionais do blog */
   --surface: #111827;
   --elevated: #172033;
+  --overlay: rgb(0 0 0 / 0.6);
   --link: #60A5FA;
   --warning: #FBBF24;
   --danger: #F87171;
@@ -110,6 +114,7 @@
   --color-popover-foreground: var(--popover-foreground);
 
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
 
   --color-secondary: var(--secondary);
@@ -130,6 +135,7 @@
 
   --color-surface: var(--surface);
   --color-elevated: var(--elevated);
+  --color-overlay: var(--overlay);
   --color-link: var(--link);
   --color-warning: var(--warning);
   --color-danger: var(--danger);
