@@ -1,0 +1,41 @@
+
+import { createBrowserRouter } from "react-router-dom";
+
+import { MainLayout } from "@/layouts/main-layout";
+
+import { HomePage } from "@/pages/home-page";
+import { ArticlesPage } from "@/pages/articles-page";
+import { ArticlePage } from "@/pages/article-page";
+import { AboutPage } from "@/pages/about-page";
+import { LoginPage } from "@/pages/login-page";
+import { NotFoundPage } from "@/pages/not-found-page";
+
+export const router = createBrowserRouter([
+  {
+    path: "/",
+    element: <MainLayout />,
+    errorElement: <NotFoundPage />,
+    children: [
+      {
+        index: true,
+        element: <HomePage />,
+      },
+      {
+        path: "artigos",
+        element: <ArticlesPage />,
+      },
+      {
+        path: "artigos/:slug",
+        element: <ArticlePage />,
+      },
+      {
+        path: "sobre",
+        element: <AboutPage />,
+      },
+      {
+        path: "login",
+        element: <LoginPage />,
+      },
+    ],
+  },
+]);

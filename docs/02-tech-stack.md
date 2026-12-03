@@ -1,0 +1,90 @@
+# Stack Tecnológica
+
+## 1. Base da aplicação
+
+| Tecnologia | Responsabilidade |
+|---|---|
+| React | Construção da interface |
+| TypeScript | Tipagem estática |
+| Vite | Desenvolvimento e build |
+| Tailwind CSS | Estilização |
+| shadcn/ui | Componentes de interface |
+| Lucide React | Ícones |
+
+## 2. Navegação e dados
+
+| Tecnologia | Responsabilidade |
+|---|---|
+| React Router | Roteamento |
+| TanStack Query | Cache e requisições assíncronas |
+| Axios | Comunicação HTTP |
+
+## 3. Formulários e validação
+
+| Tecnologia | Responsabilidade |
+|---|---|
+| React Hook Form | Gerenciamento de formulários |
+| Zod | Validação de dados e schemas |
+
+## 4. Conteúdo dos artigos
+
+| Tecnologia | Responsabilidade |
+|---|---|
+| React Markdown | Renderização de Markdown |
+| remark-gfm | Suporte a recursos do GitHub Flavored Markdown |
+| Shiki | Destaque de sintaxe em blocos de código |
+
+O conteúdo Markdown deve ser tratado como conteúdo não confiável. Não renderizar HTML arbitrário sem sanitização adequada.
+
+## 5. Testes e qualidade
+
+| Tecnologia | Responsabilidade |
+|---|---|
+| Vitest | Testes unitários |
+| React Testing Library | Testes de componentes |
+| Playwright | Testes end-to-end |
+| ESLint | Análise estática |
+| Prettier | Formatação |
+
+## 6. Autenticação
+
+- JWT para autenticação da aplicação.
+- Access token mantido em memória.
+- Refresh token em cookie HttpOnly.
+- Google OAuth 2.0 com OpenID Connect para login social.
+- Login próprio com credenciais, caso habilitado no back-end.
+
+O Google será utilizado para confirmar a identidade do usuário. A aplicação continuará utilizando sua própria autenticação e suas próprias permissões.
+
+## 7. Hospedagem planejada
+
+| Componente | Hospedagem |
+|---|---|
+| Front-end | Cloudflare Pages |
+| Back-end | Oracle Cloud VM |
+| Banco de dados | PostgreSQL em container na VM inicialmente |
+| Proxy reverso | Nginx |
+| Containers | Docker Compose |
+| Deploy | GitHub Actions |
+
+Essa arquitetura é uma proposta inicial de baixo custo. Deve incluir backups externos do banco e monitoramento da disponibilidade.
+
+## 8. Variáveis de ambiente
+
+Exemplo de variável pública:
+
+```env
+VITE_API_URL=https://api.seudominio.com
+```
+
+Variáveis com prefixo `VITE_` são incorporadas ao código entregue ao navegador. Nunca colocar senhas, chaves privadas, client secrets ou tokens secretos nelas.
+
+## 9. Critérios para adicionar dependências
+
+Antes de adicionar uma biblioteca:
+
+1. Verificar se a funcionalidade já existe na stack.
+2. Avaliar manutenção e documentação.
+3. Avaliar impacto no tamanho do bundle.
+4. Evitar dependências redundantes.
+5. Justificar a necessidade no contexto do projeto.

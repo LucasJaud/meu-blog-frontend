@@ -1,0 +1,172 @@
+
+@import "tailwindcss";
+
+/* Permite controlar o dark mode pela classe .dark */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ========================================
+   LIGHT THEME
+======================================== */
+
+:root {
+  color-scheme: light;
+
+  --background: #F8FAFC;
+  --foreground: #0F172A;
+
+  --card: #FFFFFF;
+  --card-foreground: #0F172A;
+
+  --popover: #FFFFFF;
+  --popover-foreground: #0F172A;
+
+  --primary: #15803D;
+  --primary-foreground: #FFFFFF;
+
+  --secondary: #F1F5F9;
+  --secondary-foreground: #334155;
+
+  --muted: #F1F5F9;
+  --muted-foreground: #64748B;
+
+  --accent: #F1F5F9;
+  --accent-foreground: #0F172A;
+
+  --destructive: #B91C1C;
+  --destructive-foreground: #FFFFFF;
+
+  --border: #CBD5E1;
+  --input: #CBD5E1;
+  --ring: #15803D;
+
+  /* Tokens adicionais do blog */
+  --surface: #FFFFFF;
+  --elevated: #F1F5F9;
+  --link: #2563EB;
+  --warning: #B45309;
+  --danger: #B91C1C;
+
+  --radius: 0.625rem;
+}
+
+/* ========================================
+   DARK THEME
+======================================== */
+
+.dark {
+  color-scheme: dark;
+
+  --background: #0B1120;
+  --foreground: #F9FAFB;
+
+  --card: #111827;
+  --card-foreground: #F9FAFB;
+
+  --popover: #172033;
+  --popover-foreground: #F9FAFB;
+
+  --primary: #4ADE80;
+  --primary-foreground: #052E16;
+
+  --secondary: #1F2937;
+  --secondary-foreground: #D1D5DB;
+
+  --muted: #1F2937;
+  --muted-foreground: #9CA3AF;
+
+  --accent: #1F2937;
+  --accent-foreground: #F9FAFB;
+
+  --destructive: #F87171;
+  --destructive-foreground: #450A0A;
+
+  --border: #374151;
+  --input: #374151;
+  --ring: #4ADE80;
+
+  /* Tokens adicionais do blog */
+  --surface: #111827;
+  --elevated: #172033;
+  --link: #60A5FA;
+  --warning: #FBBF24;
+  --danger: #F87171;
+}
+
+/* ========================================
+   TAILWIND THEME TOKENS
+======================================== */
+
+@theme inline {
+  --font-sans: "Inter", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-surface: var(--surface);
+  --color-elevated: var(--elevated);
+  --color-link: var(--link);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+}
+
+/* ========================================
+   GLOBAL STYLES
+======================================== */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: "Inter", sans-serif;
+  transition:
+    background-color 200ms ease,
+    color 200ms ease;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+code,
+pre {
+  font-family: "JetBrains Mono", monospace;
+}

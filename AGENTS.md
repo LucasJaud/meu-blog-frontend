@@ -1,0 +1,115 @@
+# AGENTS.md
+
+## 1. Contexto do projeto
+
+Este repositório contém o front-end de um blog pessoal, desenvolvido com foco em qualidade de código, organização, acessibilidade, segurança e facilidade de manutenção.
+
+O back-end será uma aplicação independente desenvolvida com Java e Spring Boot, expondo uma API REST.
+
+## 2. Tecnologias obrigatórias
+
+- React
+- TypeScript
+- Vite
+- Tailwind CSS
+- shadcn/ui
+- Lucide React
+- React Router
+- TanStack Query
+- Axios
+- React Hook Form
+- Zod
+- Vitest
+- React Testing Library
+- Playwright
+
+## 3. Arquitetura e organização
+
+- Adotar arquitetura baseada em funcionalidades (feature-based).
+- Cada funcionalidade deve concentrar seus componentes, hooks, serviços, schemas e tipos.
+- Componentes compartilhados devem ficar em `src/components/shared`.
+- Componentes reutilizáveis de interface devem ficar em `src/components/ui`.
+- Configurações globais devem ficar em `src/app`.
+- A comunicação HTTP deve passar pelo cliente Axios centralizado.
+- Não realizar chamadas HTTP diretamente dentro de componentes de interface.
+- Utilizar TanStack Query para gerenciar requisições, cache e estados assíncronos.
+
+## 4. Padrões de código
+
+- Utilizar TypeScript com tipagem explícita sempre que necessário.
+- Evitar `any`; preferir tipos e interfaces adequados.
+- Utilizar componentes funcionais e hooks.
+- Manter componentes pequenos e com responsabilidades bem definidas.
+- Evitar duplicação de código.
+- Utilizar nomes descritivos em inglês para arquivos, variáveis, funções e componentes.
+- Manter textos apresentados ao usuário em português, salvo decisão contrária.
+- Separar regras de negócio da camada de apresentação.
+- Não criar abstrações desnecessárias.
+
+## 5. Design e interface
+
+- Seguir obrigatoriamente `docs/03-design-system.md`.
+- Suportar os temas Dark e Light.
+- Utilizar os tokens de cores definidos no sistema de design.
+- Manter consistência entre espaçamentos, tipografia, bordas e componentes.
+- Desenvolver pensando primeiro em dispositivos móveis.
+- Garantir acessibilidade por teclado e leitores de tela.
+- Não utilizar cores arbitrárias quando já existir um token equivalente.
+
+## 6. Comunicação com o back-end
+
+- O back-end é uma API REST independente.
+- A URL da API deve ser configurada por variável de ambiente.
+- Não inserir URLs de produção diretamente no código.
+- Centralizar configurações de Axios, interceptors e tratamento de erros.
+- Tratar estados de carregamento, erro e ausência de dados.
+- Validar dados recebidos sempre que necessário.
+
+## 7. Autenticação e segurança
+
+- Utilizar JWT de acesso mantido em memória.
+- Utilizar refresh token em cookie HttpOnly, Secure e com configuração adequada de SameSite.
+- Nunca armazenar tokens de autenticação em localStorage ou sessionStorage.
+- Nunca expor credenciais ou segredos no código do front-end.
+- Respeitar as regras de CORS e CSRF definidas pelo back-end.
+- Não confiar em informações de autorização fornecidas apenas pela interface.
+- A autorização definitiva deve ser validada pelo back-end.
+
+## 8. Testes
+
+- Criar testes unitários para funções e componentes relevantes.
+- Utilizar Vitest e React Testing Library.
+- Utilizar Playwright para fluxos críticos de ponta a ponta.
+- Testar cenários de sucesso, erro e carregamento.
+- Não remover ou enfraquecer testes existentes sem justificativa.
+
+## 9. Documentação
+
+Antes de implementar mudanças arquiteturais, consultar os documentos disponíveis em `docs/`.
+
+Ao introduzir uma nova tecnologia, padrão ou decisão arquitetural, atualizar a documentação correspondente.
+
+## 10. Regras para agentes de IA
+
+Antes de modificar o código:
+
+1. Analisar a estrutura existente.
+2. Consultar a documentação relacionada à tarefa.
+3. Identificar os componentes e funcionalidades afetados.
+4. Apresentar um plano para mudanças de maior impacto.
+
+Durante a implementação:
+
+1. Respeitar os padrões existentes.
+2. Evitar alterações fora do escopo solicitado.
+3. Não duplicar funcionalidades já existentes.
+4. Não inventar endpoints: consultar o contrato da API ou solicitar sua definição.
+5. Não instalar dependências sem necessidade justificada.
+
+Após a implementação:
+
+1. Executar os testes relevantes.
+2. Verificar erros de TypeScript e lint.
+3. Informar os arquivos modificados.
+4. Documentar decisões relevantes.
+5. Informar limitações ou pendências conhecidas.
