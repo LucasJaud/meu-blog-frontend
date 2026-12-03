@@ -17,7 +17,9 @@
 |---|---|
 | React Router | Roteamento |
 | TanStack Query | Cache e requisições assíncronas |
-| Axios | Comunicação HTTP |
+| Fetch API | Comunicação HTTP nativa do navegador |
+
+O cliente HTTP é baseado na Fetch API nativa, sem dependências externas, e fica centralizado em `src/services/api.ts`.
 
 ## 3. Formulários e validação
 

@@ -33,8 +33,7 @@ src/
 ├── layouts/
 ├── pages/
 ├── services/
-│   ├── api.ts
-│   └── interceptors/
+│   └── api.ts
 ├── hooks/
 ├── lib/
 ├── styles/
@@ -106,7 +105,7 @@ TanStack Query
 Feature Service
        |
        v
-Axios Client
+Fetch Client
        |
        v
 Spring Boot REST API
@@ -129,7 +128,7 @@ A aplicação utilizará:
 
 - JWT de acesso mantido em memória.
 - Refresh token em cookie HttpOnly.
-- Axios para adicionar o access token nas requisições autenticadas.
+- Cliente `fetch` centralizado para adicionar o access token nas requisições autenticadas.
 - Renovação controlada do access token.
 - Proteção de rotas na interface.
 

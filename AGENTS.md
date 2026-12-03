@@ -16,7 +16,7 @@ O back-end será uma aplicação independente desenvolvida com Java e Spring Boo
 - Lucide React
 - React Router
 - TanStack Query
-- Axios
+- Fetch API
 - React Hook Form
 - Zod
 - Vitest
@@ -30,7 +30,7 @@ O back-end será uma aplicação independente desenvolvida com Java e Spring Boo
 - Componentes compartilhados devem ficar em `src/components/shared`.
 - Componentes reutilizáveis de interface devem ficar em `src/components/ui`.
 - Configurações globais devem ficar em `src/app`.
-- A comunicação HTTP deve passar pelo cliente Axios centralizado.
+- A comunicação HTTP deve passar pelo cliente `fetch` centralizado.
 - Não realizar chamadas HTTP diretamente dentro de componentes de interface.
 - Utilizar TanStack Query para gerenciar requisições, cache e estados assíncronos.
 
@@ -61,7 +61,7 @@ O back-end será uma aplicação independente desenvolvida com Java e Spring Boo
 - O back-end é uma API REST independente.
 - A URL da API deve ser configurada por variável de ambiente.
 - Não inserir URLs de produção diretamente no código.
-- Centralizar configurações de Axios, interceptors e tratamento de erros.
+- Centralizar configurações do cliente `fetch`, cabeçalhos, credenciais e tratamento de erros.
 - Tratar estados de carregamento, erro e ausência de dados.
 - Validar dados recebidos sempre que necessário.
 
