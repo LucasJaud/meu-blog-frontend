@@ -177,6 +177,8 @@ src/
 └── main.tsx              # Ponto de entrada da aplicação
 ```
 
+Além de `src/`, o repositório inclui `public/` (assets estáticos e `_headers` do Cloudflare Pages) e `.node-version` (versão do Node usada no build).
+
 ## Rotas
 
 ### Públicas
@@ -255,15 +257,128 @@ Cenários de sucesso, erro, carregamento e ausência de dados devem ser cobertos
 
 ## Build e deploy
 
-O build de produção é gerado em `dist`:
+### Build de produção
+
+O build verifica os tipos e gera os arquivos estáticos em `dist`:
 
 ```bash
 npm run build
 ```
 
-A hospedagem do front-end deve ser estática, como Cloudflare Pages. A variável `VITE_API_URL` precisa ser configurada no ambiente de build, pois as variáveis `VITE_*` são incorporadas ao bundle.
+A saída contém `index.html`, os assets com hash e os arquivos de configuração do Cloudflare (`_headers`). O arquivo `.node-version` fixa o Node em `22.12.0`, versão mínima exigida pelo Vite 8 e pelo Vitest 5.
 
-O back-end deve permitir a origem do front-end com credenciais e configurar corretamente CORS, cookies e proteção CSRF.
+### Cloudflare Pages
+
+O front-end é hospedado como site estático no Cloudflare Pages. O projeto deve ser criado como **Direct Upload**, sem integração Git, pois o build e o deploy são executados pelo GitHub Actions.
+
+| Configuração | Valor |
+|---|---|
+| Projeto | `meu-blog-frontend` (configurável) |
+| Branch de produção | `main` |
+| Build command (GitHub Actions) | `npm run build` |
+| Build output directory | `dist` |
+| Node version | definida por `.node-version` (`22.12.0`) |
+
+Crie o projeto no painel ou via CLI:
+
+```bash
+npx wrangler pages project create meu-blog-frontend --production-branch=main
+```
+
+Se o projeto tiver outro nome, configure a variável `CLOUDFLARE_PAGES_PROJECT_NAME` no GitHub. O workflow utiliza `meu-blog-frontend` como padrão.
+
+#### Pipeline com GitHub Actions
+
+O workflow [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) executa:
+
+- **Pull requests:** instalação das dependências, lint, testes e build, sem deploy.
+- **Push na `main` e execução manual a partir da `main`:** as mesmas verificações e, se tudo passar, deploy no Cloudflare Pages.
+
+Para executar manualmente, acesse **Actions → Deploy Cloudflare Pages → Run workflow** e selecione a branch `main`.
+
+O deploy usa:
+
+```bash
+wrangler pages deploy dist --project-name=<projeto> --branch=main
+```
+
+Configure em **Settings → Secrets and variables → Actions**:
+
+| Nome | Tipo | Valor |
+|---|---|---|
+| `CLOUDFLARE_API_TOKEN` | Secret | Token com permissão **Cloudflare Pages: Edit** |
+| `CLOUDFLARE_ACCOUNT_ID` | Secret | ID da conta Cloudflare |
+| `VITE_API_URL` | Variable | URL pública da API |
+| `CLOUDFLARE_PAGES_PROJECT_NAME` | Variable (opcional) | Nome do projeto no Pages; padrão `meu-blog-frontend` |
+
+O token pode ser criado em **My Profile → API Tokens → Create Token**, usando um template com permissão de edição de Cloudflare Pages. O account ID aparece na página inicial do painel ou na URL do projeto.
+
+#### Variáveis de build
+
+No fluxo com GitHub Actions, as variáveis `VITE_*` são definidas no próprio workflow:
+
+| Variável | Origem | Valor |
+|---|---|---|
+| `VITE_API_URL` | `vars.VITE_API_URL` | URL pública da API |
+| `VITE_ENABLE_MOCK` | Workflow | `false` |
+
+- `VITE_API_URL` é validada antes do deploy; se estiver vazia, o workflow falha com uma mensagem explícita.
+- `VITE_ENABLE_MOCK` é fixada em `false`, impedindo que o mock seja publicado acidentalmente.
+- O arquivo `.env.local` não é usado no CI.
+- Variáveis cadastradas no painel do Pages não afetam builds executados no GitHub Actions.
+- As variáveis `VITE_*` são incorporadas ao bundle; alterá-las exige um novo deploy.
+
+#### Roteamento SPA
+
+A aplicação usa `createBrowserRouter` e possui apenas o `index.html` na raiz do build. Nesse cenário, o Cloudflare Pages serve o `index.html` automaticamente para caminhos que não correspondem a um arquivo estático, permitindo acesso direto e recarregamento em rotas como `/login`, `/artigos` e `/artigos/:slug`.
+
+Não adicione um `404.html` na raiz do build sem configurar o fallback: um `404.html` de nível superior desativa o comportamento automático de SPA do Pages.
+
+#### Headers
+
+O arquivo `public/_headers` é copiado para `dist` e aplica:
+
+- `X-Content-Type-Options: nosniff`
+- `X-Frame-Options: DENY`
+- `Referrer-Policy: strict-origin-when-cross-origin`
+- `Permissions-Policy` restritiva
+- Cache imutável de um ano para `/assets/*`
+
+#### Deploy manual via CLI
+
+O pipeline é o fluxo padrão, mas o deploy também pode ser feito manualmente:
+
+```bash
+npx wrangler login
+npm run build
+npx wrangler pages deploy dist --project-name=meu-blog-frontend
+```
+
+O nome do projeto deve corresponder ao projeto criado no painel do Cloudflare.
+
+#### Integração com o back-end
+
+Quando a API real estiver publicada, o back-end Spring Boot deve:
+
+- Permitir exatamente as origens do front-end, incluindo o domínio de produção e, se previews forem habilitados, os domínios correspondentes.
+- Responder com `Access-Control-Allow-Credentials: true`.
+- Configurar cookies de refresh com `Secure` e `SameSite` adequado quando front-end e API estiverem em origens diferentes.
+- Manter a validação de autenticação, permissões e proteção CSRF no servidor.
+
+Caso previews sejam adicionados ao pipeline, os domínios mudam a cada deploy; restrinja o acesso à API por padrão de subdomínio ou utilize um domínio fixo de staging.
+
+#### Checklist de publicação
+
+- [ ] Projeto do Pages criado como **Direct Upload**
+- [ ] Secrets `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID` configurados
+- [ ] Variable `VITE_API_URL` configurada no GitHub Actions
+- [ ] `VITE_ENABLE_MOCK=false` no workflow
+- [ ] Node fixado em `22.12.0`
+- [ ] Workflow executou lint, testes e build com sucesso
+- [ ] Deploy automático da `main` concluído
+- [ ] Acesso direto a `/login` e `/artigos/:slug` validado
+- [ ] Headers e cache verificados no domínio publicado
+- [ ] CORS e cookies validados com a API real
 
 ## Documentação
 

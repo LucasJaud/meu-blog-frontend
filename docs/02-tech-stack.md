@@ -62,12 +62,14 @@ O Google será utilizado para confirmar a identidade do usuário. A aplicação 
 
 | Componente | Hospedagem |
 |---|---|
-| Front-end | Cloudflare Pages |
+| Front-end | Cloudflare Pages (Direct Upload) |
 | Back-end | Oracle Cloud VM |
 | Banco de dados | PostgreSQL em container na VM inicialmente |
 | Proxy reverso | Nginx |
 | Containers | Docker Compose |
 | Deploy | GitHub Actions |
+
+O deploy do front-end é automatizado pelo workflow `.github/workflows/deploy.yml`, que executa lint, testes e build antes de publicar em Cloudflare Pages.
 
 Essa arquitetura é uma proposta inicial de baixo custo. Deve incluir backups externos do banco e monitoramento da disponibilidade.
 
