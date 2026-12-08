@@ -11,5 +11,10 @@ export default defineConfig({
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),
     }
-  }
+  },
+  // O back-end usa FRONT_URL=http://localhost:5173 para CORS e OAuth.
+  server: {
+    port: 5173,
+    strictPort: true,
+  },
 })

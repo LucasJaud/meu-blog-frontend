@@ -3,15 +3,55 @@ import type {
   AuthSession,
   LoginCredentials,
 } from "@/features/auth/types/auth";
+import { api, ApiError } from "@/services/api";
 
 import { AuthError } from "./auth-error";
+import { createUserFromAccessToken } from "./jwt";
 import { mockLogin } from "./mock-auth";
 
-async function loginWithRealApi(): Promise<AuthSession> {
-  // TODO: implementar quando o contrato real de autenticação estiver definido.
-  throw new AuthError(
-    "O serviço de autenticação real ainda não está disponível.",
-  );
+interface LoginResponse {
+  accessToken: string;
+  tokenType: string;
+  expiresInSeconds: number;
+}
+
+async function loginWithRealApi(
+  credentials: LoginCredentials,
+): Promise<AuthSession> {
+  try {
+    const response = await api.post<LoginResponse>("/api/v1/auth/login", {
+      username: credentials.email,
+      password: credentials.password,
+    });
+
+    if (!response?.accessToken) {
+      throw new AuthError("Resposta de autenticação inválida.");
+    }
+
+    const user = createUserFromAccessToken(response.accessToken);
+
+    if (!user) {
+      throw new AuthError("Token de acesso inválido.");
+    }
+
+    return { accessToken: response.accessToken, user };
+  } catch (error) {
+    if (error instanceof AuthError) {
+      throw error;
+    }
+
+    if (error instanceof ApiError) {
+      if (error.status === 401 || error.status === 403) {
+        throw new AuthError("E-mail ou senha inválidos.");
+      }
+
+      throw new AuthError(error.message);
+    }
+
+    throw new AuthError(
+      "Não foi possível conectar ao serviço de autenticação.",
+    );
+  }
 }
 
 export const authService = {
@@ -20,6 +60,6 @@ export const authService = {
       return mockLogin(credentials);
     }
 
-    return loginWithRealApi();
+    return loginWithRealApi(credentials);
   },
 };

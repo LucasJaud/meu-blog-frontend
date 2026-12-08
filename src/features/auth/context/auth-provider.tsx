@@ -5,7 +5,9 @@ import {
   clearAccessToken,
   setAccessToken,
 } from "@/features/auth/services/access-token";
+import { AuthError } from "@/features/auth/services/auth-error";
 import { authService } from "@/features/auth/services/auth-service";
+import { createUserFromAccessToken } from "@/features/auth/services/jwt";
 import type {
   AuthUser,
   LoginCredentials,
@@ -27,6 +29,17 @@ export function AuthProvider({ children }: AuthProviderProps) {
     setUser(session.user);
   }, []);
 
+  const loginWithToken = useCallback((accessToken: string) => {
+    const authenticatedUser = createUserFromAccessToken(accessToken);
+
+    if (!authenticatedUser) {
+      throw new AuthError("Token de acesso inválido.");
+    }
+
+    setAccessToken(accessToken);
+    setUser(authenticatedUser);
+  }, []);
+
   const logout = useCallback(() => {
     clearAccessToken();
     setUser(null);
@@ -38,9 +51,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
       isAuthenticated: user !== null,
       isMockEnabled: env.isMockEnabled,
       login,
+      loginWithToken,
       logout,
     }),
-    [user, login, logout],
+    [user, login, loginWithToken, logout],
   );
 
   return (

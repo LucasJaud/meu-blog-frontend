@@ -90,6 +90,37 @@ Observações:
 - Alterações em variáveis de ambiente exigem reiniciar o servidor de desenvolvimento ou refazer o build.
 - `.env.local` é ignorado pelo Git e deve conter configurações específicas da máquina.
 - `.env.example` é versionado e serve como referência.
+- `VITE_API_URL` deve apontar para a API completa (sem barra final) e corresponder ao `FRONT_URL` configurado no back-end, que define CORS e o retorno do OAuth.
+- O servidor de desenvolvimento usa a porta `5173` com `strictPort`, alinhada ao `FRONT_URL=http://localhost:5173` do back-end.
+
+### Integração local com o back-end
+
+O back-end Spring Boot do blog deve estar em execução em `http://localhost:8080` com:
+
+```env
+FRONT_URL=http://localhost:5173
+```
+
+No front-end, configure o `.env.local`:
+
+```env
+VITE_API_URL=http://localhost:8080
+VITE_ENABLE_MOCK=false
+```
+
+O login com Google exige que o back-end tenha as credenciais do Google configuradas. No Google Cloud Console, a URI de redirecionamento autorizada deve ser:
+
+```text
+http://localhost:8080/login/oauth2/code/google
+```
+
+Fluxo do login social:
+
+1. O botão **Continuar com Google** redireciona para `http://localhost:8080/oauth2/authorization/google`.
+2. Após a autenticação, o back-end redireciona para `/oauth/callback#token=<jwt>`.
+3. A página de callback move o token para a memória, remove-o da URL e conclui a sessão.
+4. Se já existir uma conta com o e-mail informado, o back-end redireciona para `/oauth/callback?error=username_already_exists`.
+5. Outras falhas do OAuth são redirecionadas para `/oauth/failure?reason=oauth_failed`.
 
 ### Back-end simulado
 
@@ -104,6 +135,8 @@ Com `VITE_ENABLE_MOCK=true`, a senha de todas as contas é `mock123`:
 | Visitante | `visitor@dev.blog` |
 
 O formulário de login exibe um painel com essas contas quando o mock está ativo, permitindo preencher as credenciais com um clique. A sessão simulada é mantida em memória.
+
+Com o mock desabilitado, o login usa a API real em `POST /api/v1/auth/login`, enviando `username` e `password` e recebendo o access token JWT.
 
 ## Scripts
 
@@ -190,6 +223,8 @@ Além de `src/`, o repositório inclui `public/` (assets estáticos e `_headers`
 | `/artigos/:slug` | Leitura de artigo |
 | `/sobre` | Sobre o autor |
 | `/login` | Autenticação |
+| `/oauth/callback` | Retorno do login com Google (token ou erro) |
+| `/oauth/failure` | Falha na autenticação com Google |
 
 ### Autenticadas
 
@@ -210,7 +245,16 @@ Rotas administrativas exigem autenticação e autorização. A verificação def
 
 ## Autenticação e segurança
 
+- Login com e-mail e senha via `POST /api/v1/auth/login` quando o mock está desabilitado.
+- Login social com Google OAuth 2.0 iniciado pelo back-end em `/oauth2/authorization/google`.
+- O retorno do Google chega em `/oauth/callback#token=<jwt>`; o token é movido para a memória e removido da URL imediatamente.
 - Access token mantido em memória por meio de `src/features/auth/services/access-token.ts`.
+- O front-end lê os claims `sub`, `name` e `role` do JWT apenas para montar o estado de exibição da sessão. A validação da assinatura e a autorização definitiva são realizadas pelo back-end.
+- O nome de exibição usa o claim `name`; se estiver ausente ou vazio, usa o `sub` (e-mail/username).
+- Falhas do OAuth são tratadas em `/oauth/callback?error=<código>` e `/oauth/failure?reason=<código>`, com mensagens específicas por código:
+  - `username_already_exists`: já existe uma conta com o e-mail; orienta a entrar com e-mail e senha.
+  - `oauth_failed`: falha genérica na autenticação com o Google.
+  - Códigos desconhecidos usam uma mensagem genérica.
 - Nenhum token é armazenado em `localStorage` ou `sessionStorage`.
 - Refresh token em cookie `HttpOnly`, `Secure` e com `SameSite` definido pelo back-end.
 - O cliente HTTP centralizado adiciona o token às requisições autenticadas e envia `credentials: "include"` para permitir o uso do cookie de refresh.

@@ -8,6 +8,8 @@ import { ArticlesPage } from "../../pages/articles-page";
 import { ArticlePage } from "../../pages/article-page";
 import { AboutPage } from "../../pages/about-page";
 import { NotFoundPage } from "../../pages/not-found-page";
+import { OAuthCallbackPage } from "../../pages/oauth-callback-page";
+import { OAuthFailurePage } from "../../pages/oauth-failure-page";
 
 export const router = createBrowserRouter([
   {
@@ -30,6 +32,14 @@ export const router = createBrowserRouter([
       {
         path: "sobre",
         element: <AboutPage />,
+      },
+      {
+        path: "oauth/callback",
+        element: <OAuthCallbackPage />,
+      },
+      {
+        path: "oauth/failure",
+        element: <OAuthFailurePage />,
       },
       {
         path: "login",

@@ -56,7 +56,18 @@ O conteúdo Markdown deve ser tratado como conteúdo não confiável. Não rende
 - Google OAuth 2.0 com OpenID Connect para login social.
 - Login próprio com credenciais, caso habilitado no back-end.
 
-O Google será utilizado para confirmar a identidade do usuário. A aplicação continuará utilizando sua própria autenticação e suas próprias permissões.
+O Google é utilizado para confirmar a identidade do usuário. A aplicação continua utilizando sua própria autenticação e suas próprias permissões.
+
+Fluxo do login social:
+
+1. O front-end redireciona o navegador para `${VITE_API_URL}/oauth2/authorization/google`.
+2. O back-end conclui o fluxo com o Google e redireciona para `${FRONT_URL}/oauth/callback#token=<jwt>`.
+3. A página `/oauth/callback` lê o token, remove-o da URL, guarda-o em memória e monta a sessão a partir dos claims `sub`, `name` e `role`.
+4. Se já existir uma conta com o e-mail, o back-end redireciona para `${FRONT_URL}/oauth/callback?error=username_already_exists`.
+5. Outras falhas do OAuth são redirecionadas para `${FRONT_URL}/oauth/failure?reason=oauth_failed`.
+6. O front-end mapeia os códigos de erro para mensagens específicas e usa uma mensagem genérica como fallback.
+
+O front-end não valida a assinatura do JWT; a autorização definitiva é sempre realizada pelo back-end.
 
 ## 7. Hospedagem planejada
 
@@ -96,7 +107,7 @@ Contas disponíveis (senha `mock123`):
 | Admin | `admin@dev.blog` |
 | Visitante | `visitor@dev.blog` |
 
-Com o mock desabilitado, a autenticação retorna um erro explícito informando que o serviço real ainda não está implementado.
+Com o mock desabilitado, o login usa a API real em `POST /api/v1/auth/login`, enviando `username` e `password` e recebendo o access token JWT. O servidor de desenvolvimento usa a porta `5173` com `strictPort`, que deve corresponder ao `FRONT_URL` configurado no back-end.
 
 ## 9. Critérios para adicionar dependências
 

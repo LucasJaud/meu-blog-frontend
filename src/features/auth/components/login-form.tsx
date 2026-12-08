@@ -6,12 +6,14 @@ import { useNavigate } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { GoogleIcon } from "@/features/auth/components/google-icon";
 import { MockAccountsHint } from "@/features/auth/components/mock-accounts-hint";
 import { useAuth } from "@/features/auth/context/auth-context";
 import {
   loginSchema,
   type LoginFormData,
 } from "@/features/auth/schemas/login-schema";
+import { getGoogleLoginUrl } from "@/features/auth/services/google-auth";
 import { MOCK_PASSWORD } from "@/features/auth/services/mock-auth";
 
 export function LoginForm() {
@@ -54,12 +56,43 @@ export function LoginForm() {
     setFormError(null);
   }
 
+  function handleGoogleLogin() {
+    setFormError(null);
+
+    const googleLoginUrl = getGoogleLoginUrl();
+
+    if (!googleLoginUrl) {
+      setFormError(
+        "A URL da API não está configurada. Verifique VITE_API_URL.",
+      );
+      return;
+    }
+
+    window.location.assign(googleLoginUrl);
+  }
+
   return (
     <form
       className="space-y-5"
       onSubmit={handleSubmit(handleLogin)}
       noValidate
     >
+      <Button
+        type="button"
+        variant="outline"
+        onClick={handleGoogleLogin}
+        className="h-10 w-full gap-2 rounded-md text-sm"
+      >
+        <GoogleIcon className="size-4" />
+        Continuar com Google
+      </Button>
+
+      <div className="flex items-center gap-3" aria-hidden="true">
+        <span className="h-px flex-1 bg-border" />
+        <span className="text-xs text-muted-foreground">ou</span>
+        <span className="h-px flex-1 bg-border" />
+      </div>
+
       <div className="space-y-2">
         <label
           htmlFor="login-email"
