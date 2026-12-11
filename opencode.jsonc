@@ -1,0 +1,17 @@
+// Configuração LOCAL deste projeto (não global).
+// Escopo: aplica-se somente quando o OpenCode é iniciado dentro de
+// /home/lucas/Documents/Progamming/blog-frontend (ou subpastas).
+// Outros projetos não são afetados — para regras globais seria
+// ~/.config/opencode/opencode.json(c).
+{
+  "$schema": "https://opencode.ai/config.json",
+  "permissions": [
+    // Guardrail de escopo: qualquer caminho fora da pasta do projeto
+    // (Location onde o OpenCode foi iniciado) é bloqueado para leitura,
+    // edição e escrita, inclusive via comandos de shell inferidos.
+    { "action": "external_directory", "resource": "*", "effect": "deny" },
+    // Exceção mínima: área temporária aprovada do ambiente. Não é código
+    // do projeto e pode ser usada para artefatos descartáveis.
+    { "action": "external_directory", "resource": "/tmp/opencode/*", "effect": "allow" }
+  ]
+}

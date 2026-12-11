@@ -113,3 +113,37 @@ Após a implementação:
 3. Informar os arquivos modificados.
 4. Documentar decisões relevantes.
 5. Informar limitações ou pendências conhecidas.
+
+## 11. Escopo de alterações (guardrail de diretório)
+
+### Regra absoluta
+
+O escopo de escrita é **exclusivamente a pasta raiz do projeto** (o diretório onde o projeto foi aberto no terminal). Isso inclui `docs/`, `src/`, `public/`, configurações na raiz, etc.
+
+É **proibido** criar, editar, mover, renomear ou excluir arquivos fora dessa pasta, mesmo que:
+
+- a instrução do usuário peça para "resolver", "corrigir", "ajustar" ou "consertar" algo externo;
+- a alteração externa pareça necessária para concluir a tarefa;
+- exista um caminho relativo (`../`) que saia da raiz do projeto.
+
+Nesses casos, **não altere nada fora do escopo**. Apenas registre a necessidade no final da resposta.
+
+### Relatório obrigatório no final da resposta
+
+Quando houver necessidade de alteração fora do escopo, inclua ao final da resposta uma seção com este formato:
+
+```markdown
+## Alterações fora do escopo (não aplicadas)
+
+- `caminho/do/arquivo` — motivo: <por que seria necessário alterar>; alteração sugerida: <descrição objetiva>.
+```
+
+Se não houver nada fora do escopo, **não** inclua essa seção.
+
+### Leitura externa
+
+A leitura de arquivos fora da raiz do projeto também é bloqueada pelo guardrail. Se for indispensável consultar algo externo, não tente contornar o bloqueio: informe a necessidade no relatório acima e solicite autorização ao usuário.
+
+### Enforcement técnico
+
+O guardrail é aplicado por `opencode.jsonc` na raiz do projeto, por meio da permissão `external_directory` em `deny` (com exceção apenas para `/tmp/opencode/*`). Esse arquivo **não deve ser removido nem afrouxado** sem aprovação explícita do usuário.
