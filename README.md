@@ -64,7 +64,7 @@ A aplicação reúne publicação de postagens técnicas, leitura de conteúdo e
 
 ## Requisitos
 
-- Node.js `20.19+` ou `22.12+`.
+- Node.js `^22.22.2`, `^24.15.0` ou `>=26.0.0` (mesma faixa declarada em `engines` no `package.json`).
 - npm (o projeto utiliza `package-lock.json`).
 
 ## Instalação
@@ -314,7 +314,7 @@ O build verifica os tipos e gera os arquivos estáticos em `dist`:
 npm run build
 ```
 
-A saída contém `index.html`, os assets com hash e os arquivos de configuração do Cloudflare (`_headers`). O arquivo `.node-version` fixa o Node em `22.12.0`, versão mínima exigida pelo Vite 8 e pelo Vitest 5.
+A saída contém `index.html`, os assets com hash e os arquivos de configuração do Cloudflare (`_headers`). O arquivo `.node-version` fixa o Node em `22.24.0`. A versão precisa atender ao `engines` do `package.json` (`^22.22.2 || ^24.15.0 || >=26.0.0`), exigido pelo jsdom 31/undici 8 — que usam `zlib.createZstdDecompress`, disponível apenas a partir do Node 22.15. Versões anteriores falham ao iniciar os workers do Vitest com `TypeError: Cannot read properties of undefined (reading 'bind')`.
 
 ### Cloudflare Pages
 
@@ -326,7 +326,7 @@ O front-end é hospedado como site estático no Cloudflare Pages. O projeto deve
 | Branch de produção | `main` |
 | Build command (GitHub Actions) | `npm run build` |
 | Build output directory | `dist` |
-| Node version | definida por `.node-version` (`22.12.0`) |
+| Node version | definida por `.node-version` (`22.24.0`) |
 
 Crie o projeto no painel ou via CLI:
 
@@ -422,7 +422,7 @@ Caso previews sejam adicionados ao pipeline, os domínios mudam a cada deploy; r
 - [ ] Secrets `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID` configurados
 - [ ] Variable `VITE_API_URL` configurada no GitHub Actions
 - [ ] `VITE_ENABLE_MOCK=false` no workflow
-- [ ] Node fixado em `22.12.0`
+- [ ] Node fixado em `22.24.0`
 - [ ] Workflow executou lint, testes e build com sucesso
 - [ ] Deploy automático da `main` concluído
 - [ ] Acesso direto a `/login` e `/postagens/:slug` validado
