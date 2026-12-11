@@ -142,8 +142,10 @@ Se não houver nada fora do escopo, **não** inclua essa seção.
 
 ### Leitura externa
 
-A leitura de arquivos fora da raiz do projeto também é bloqueada pelo guardrail. Se for indispensável consultar algo externo, não tente contornar o bloqueio: informe a necessidade no relatório acima e solicite autorização ao usuário.
+A leitura de arquivos fora da raiz do projeto é **permitida** (para consulta). No entanto, nada do que for lido fora do escopo pode ser alterado: qualquer necessidade de mudança externa deve ir para o relatório acima.
 
 ### Enforcement técnico
 
-O guardrail é aplicado por `opencode.jsonc` na raiz do projeto, por meio da permissão `external_directory` em `deny` (com exceção apenas para `/tmp/opencode/*`). Esse arquivo **não deve ser removido nem afrouxado** sem aprovação explícita do usuário.
+O guardrail é aplicado por `opencode.jsonc` na raiz do projeto, bloqueando `edit`/`write`/`patch` em caminhos absolutos (externos) por meio de `{ "action": "edit", "resource": "/*", "effect": "deny" }`. A leitura permanece liberada. Esse arquivo **não deve ser removido nem afrouxado** sem aprovação explícita do usuário.
+
+> Limitação: comandos de shell que escrevem fora do projeto dependem da inferência de diretórios do scanner (best-effort). Não use shell para contornar este guardrail.
