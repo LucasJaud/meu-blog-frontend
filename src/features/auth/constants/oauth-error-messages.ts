@@ -1,6 +1,8 @@
 const OAUTH_ERROR_MESSAGES = {
   username_already_exists:
     "Já existe uma conta com este e-mail. Entre com seu e-mail e senha para acessar.",
+  invalid_email:
+    "O e-mail da sua conta Google não pode ser usado neste blog. Use outro e-mail ou entre com e-mail e senha.",
   oauth_failed:
     "Não foi possível concluir a autenticação com o Google. Tente novamente.",
 } as const;

@@ -21,7 +21,7 @@ export function HomePage() {
         <SectionHeading
           id="featured-article-title"
           label="// destaque"
-          title="Artigo em destaque"
+          title="Postagem em destaque"
         />
 
         <div className="mt-6">
@@ -33,10 +33,10 @@ export function HomePage() {
         <SectionHeading
           id="recent-articles-title"
           label="// recentes"
-          title="Artigos recentes"
+          title="Postagens recentes"
           action={
             <Link
-              to="/artigos"
+              to="/postagens"
               className="inline-flex items-center gap-1.5 rounded-sm font-mono text-xs text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               Ver todos

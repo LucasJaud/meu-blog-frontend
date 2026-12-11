@@ -22,11 +22,11 @@ export const router = createBrowserRouter([
         element: <HomePage />,
       },
       {
-        path: "artigos",
+        path: "postagens",
         element: <ArticlesPage />,
       },
       {
-        path: "artigos/:slug",
+        path: "postagens/:slug",
         element: <ArticlePage />,
       },
       {

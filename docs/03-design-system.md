@@ -11,7 +11,7 @@ O objetivo é transmitir uma identidade tecnológica, moderna e minimalista, sem
 - Interface minimalista e organizada.
 - Referências visuais ao universo de desenvolvimento.
 - Destaques em verde para representar elementos de tecnologia.
-- Tipografia adequada para leitura de artigos técnicos.
+- Tipografia adequada para leitura de postagens técnicas.
 - Componentes com bordas discretas e superfícies bem definidas.
 - Responsividade para dispositivos móveis e desktops.
 - Suporte completo aos temas Dark e Light.
@@ -108,7 +108,7 @@ Utilizada em elementos relacionados à programação:
 
 Os tamanhos devem ser adaptados para telas menores.
 
-Para artigos, priorizar legibilidade e conforto de leitura, utilizando largura de conteúdo controlada e espaçamento adequado entre parágrafos.
+Para postagens, priorizar legibilidade e conforto de leitura, utilizando largura de conteúdo controlada e espaçamento adequado entre parágrafos.
 
 ## 5. Espaçamentos
 
@@ -165,7 +165,7 @@ Elementos previstos:
 
 - Título de apresentação.
 - Descrição do blog.
-- Links para artigos e apresentação do autor.
+- Links para postagens e apresentação do autor.
 - Elementos visuais inspirados em código e terminais.
 
 Evitar excesso de animações e efeitos decorativos.
@@ -174,13 +174,13 @@ Evitar excesso de animações e efeitos decorativos.
 
 Deve apresentar:
 
-- Título do artigo.
+- Título da postagem.
 - Descrição resumida.
 - Categoria ou tags.
 - Data de publicação.
 - Tempo estimado de leitura, quando disponível.
 
-O card deve ter uma hierarquia visual clara e permitir navegação para o artigo completo.
+O card deve ter uma hierarquia visual clara e permitir navegação para a postagem completa.
 
 ### 7.4. Code Block
 
@@ -217,13 +217,13 @@ Devem apresentar:
 
 ### 7.7. Tags e Badges
 
-Utilizados para categorias de artigos, tecnologias e classificações.
+Utilizados para categorias de postagens, tecnologias e classificações.
 
 Devem ser discretos, com fundos secundários e textos legíveis.
 
 ### 7.8. Pagination
 
-Utilizada na listagem de artigos.
+Utilizada na listagem de postagens.
 
 Deve indicar a página atual e permitir navegação acessível por teclado.
 
@@ -269,7 +269,7 @@ Breakpoints de referência do Tailwind:
 Os componentes devem adaptar:
 
 - Navegação.
-- Grid de artigos.
+- Grid de postagens.
 - Largura de conteúdo.
 - Tamanhos tipográficos.
 - Espaçamentos.

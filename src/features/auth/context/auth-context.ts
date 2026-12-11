@@ -9,6 +9,7 @@ export interface AuthContextData {
   user: AuthUser | null;
   isAuthenticated: boolean;
   isMockEnabled: boolean;
+  isBootstrapping: boolean;
   login: (credentials: LoginCredentials) => Promise<void>;
   loginWithToken: (accessToken: string) => void;
   logout: () => void;

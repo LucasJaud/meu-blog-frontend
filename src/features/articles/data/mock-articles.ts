@@ -1,6 +1,6 @@
 import type { ArticleSummary } from "@/features/articles/types/article";
 
-// TODO: substituir pelos dados da API quando o contrato de artigos existir.
+// TODO: substituir pelos dados da API quando o contrato de postagens existir.
 export const mockArticles = [
   {
     slug: "spring-boot-api-rest-postgresql",

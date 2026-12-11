@@ -64,19 +64,19 @@ export function Hero() {
         </h1>
 
         <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-          Artigos sobre Java, Spring Boot, React e as decisões de
+          Postagens sobre Java, Spring Boot, React e as decisões de
           engenharia por trás de software bem construído.
         </p>
 
         <div className="mt-8 flex flex-wrap gap-3">
           <Link
-            to="/artigos"
+            to="/postagens"
             className={buttonVariants({
               size: "lg",
               className: "h-10 rounded-md px-5 text-sm",
             })}
           >
-            Ler artigos
+            Ler postagens
           </Link>
 
           <Link

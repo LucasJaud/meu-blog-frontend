@@ -1,105 +1,103 @@
 import { getAccessToken } from "@/features/auth/services/access-token";
+import { refreshSession } from "@/features/auth/services/session-refresh";
 
-const baseUrl = (import.meta.env.VITE_API_URL ?? "").replace(/\/+$/, "");
+import { clearCsrfToken, ensureCsrfToken } from "./csrf";
+import {
+  apiFetch,
+  ApiError,
+  type ApiRequestOptions,
+} from "./http";
 
-export type ApiRequestOptions = Omit<
-  RequestInit,
-  "body" | "credentials"
-> & {
-  body?: unknown;
-};
+export { ApiError };
+export type { ApiRequestOptions };
 
-export class ApiError extends Error {
-  readonly status: number;
-  readonly body: unknown;
+const MUTATING_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
-  constructor(status: number, body: unknown) {
-    super(resolveErrorMessage(body, status));
-    this.name = "ApiError";
-    this.status = status;
-    this.body = body;
-  }
+const AUTH_PATHS = [
+  "/api/v1/auth/login",
+  "/api/v1/auth/refresh",
+  "/api/v1/auth/logout",
+];
+
+interface InternalRequestOptions extends ApiRequestOptions {
+  retryAuth?: boolean;
+  retryCsrf?: boolean;
 }
 
-function resolveErrorMessage(body: unknown, status: number): string {
-  if (typeof body === "object" && body !== null && "message" in body) {
-    const { message } = body as { message?: unknown };
-
-    if (typeof message === "string" && message.trim()) {
-      return message;
-    }
-  }
-
-  return `A requisição falhou com o status ${status}.`;
+function isAuthPath(path: string): boolean {
+  return AUTH_PATHS.some((authPath) => path.endsWith(authPath));
 }
 
-function buildUrl(path: string): string {
-  if (/^https?:\/\//.test(path) || !baseUrl) {
-    return path;
-  }
-
-  return `${baseUrl}${path.startsWith("/") ? path : `/${path}`}`;
+function isMutating(method: string): boolean {
+  return MUTATING_METHODS.has(method);
 }
 
-async function readResponseBody(response: Response): Promise<unknown> {
-  if (response.status === 204) {
-    return undefined;
-  }
-
-  const text = await response.text();
-
-  if (!text) {
-    return undefined;
-  }
-
-  const contentType = response.headers.get("content-type") ?? "";
-
-  if (contentType.includes("json")) {
-    try {
-      return JSON.parse(text) as unknown;
-    } catch {
-      return text;
-    }
-  }
-
-  return text;
-}
-
-async function request<T>(
+async function send<T>(
   path: string,
-  options: ApiRequestOptions = {},
+  options: ApiRequestOptions,
 ): Promise<T> {
-  const { body, headers: initialHeaders, ...requestOptions } = options;
+  const { headers: initialHeaders, ...requestOptions } = options;
   const headers = new Headers(initialHeaders);
+  const method = (requestOptions.method ?? "GET").toUpperCase();
   const token = getAccessToken();
-  const hasBody = body !== undefined;
-
-  if (!headers.has("Accept")) {
-    headers.set("Accept", "application/json");
-  }
-
-  if (hasBody && !headers.has("Content-Type")) {
-    headers.set("Content-Type", "application/json");
-  }
 
   if (token) {
     headers.set("Authorization", `Bearer ${token}`);
   }
 
-  const response = await fetch(buildUrl(path), {
-    ...requestOptions,
-    headers,
-    credentials: "include",
-    body: hasBody ? JSON.stringify(body) : undefined,
-  });
+  if (isMutating(method) && !headers.has("X-XSRF-TOKEN")) {
+    const csrf = await ensureCsrfToken();
 
-  const responseBody = await readResponseBody(response);
-
-  if (!response.ok) {
-    throw new ApiError(response.status, responseBody);
+    if (csrf) {
+      headers.set(csrf.headerName, csrf.token);
+    }
   }
 
-  return responseBody as T;
+  return apiFetch<T>(path, {
+    ...requestOptions,
+    method,
+    headers,
+  });
+}
+
+async function request<T>(
+  path: string,
+  options: InternalRequestOptions = {},
+): Promise<T> {
+  const { retryAuth = false, retryCsrf = false, ...apiOptions } = options;
+  const method = (apiOptions.method ?? "GET").toUpperCase();
+
+  try {
+    return await send<T>(path, apiOptions);
+  } catch (error) {
+    if (
+      error instanceof ApiError &&
+      error.status === 401 &&
+      !retryAuth &&
+      !isAuthPath(path)
+    ) {
+      const session = await refreshSession();
+
+      if (session) {
+        return request<T>(path, { ...options, retryAuth: true });
+      }
+    }
+
+    if (
+      error instanceof ApiError &&
+      error.status === 403 &&
+      isMutating(method) &&
+      !retryCsrf
+    ) {
+      // Um 403 inesperado em método mutável pode indicar token CSRF
+      // desatualizado. Renova o token e tenta uma única vez.
+      clearCsrfToken();
+
+      return request<T>(path, { ...options, retryCsrf: true });
+    }
+
+    throw error;
+  }
 }
 
 export const api = {

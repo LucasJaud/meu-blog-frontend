@@ -20,7 +20,7 @@ export function ArticleCard({
 }: ArticleCardProps) {
   return (
     <Link
-      to={`/artigos/${article.slug}`}
+      to={`/postagens/${article.slug}`}
       className={cn(
         "group flex flex-col rounded-lg border border-border bg-card p-5 shadow-sm transition-colors hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         featured && "border-primary/30 p-6 sm:p-8",
@@ -69,7 +69,7 @@ export function ArticleCard({
         </div>
 
         <span className="inline-flex items-center gap-1 font-mono text-xs text-primary">
-          Ler artigo
+          Ler postagem
           <ArrowUpRight
             size={14}
             aria-hidden="true"

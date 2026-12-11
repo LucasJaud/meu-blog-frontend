@@ -2,22 +2,22 @@
 
 Blog pessoal de **Lucas Pedro**, construído como uma SPA em React e TypeScript. O front-end consome uma API REST independente desenvolvida em Java com Spring Boot.
 
-A aplicação reúne publicação de artigos técnicos, leitura de conteúdo em Markdown, comentários, autenticação e um painel administrativo com controle de permissões. O projeto prioriza organização, acessibilidade, responsividade, segurança e facilidade de manutenção.
+A aplicação reúne publicação de postagens técnicas, leitura de conteúdo em Markdown, comentários, autenticação e um painel administrativo com controle de permissões. O projeto prioriza organização, acessibilidade, responsividade, segurança e facilidade de manutenção.
 
 ## Funcionalidades
 
 ### Conteúdo
 
-- Página inicial com apresentação do blog e artigos em destaque.
-- Listagem paginada de artigos com título, resumo, tags e data de publicação.
-- Leitura de artigos em Markdown com suporte a GitHub Flavored Markdown.
+- Página inicial com apresentação do blog e postagens em destaque.
+- Listagem paginada de postagens com título, resumo, tags e data de publicação.
+- Leitura de postagens em Markdown com suporte a GitHub Flavored Markdown.
 - Blocos de código com destaque de sintaxe, tema claro/escuro e opção de copiar.
 - Tempo estimado de leitura e organização por categorias ou tags.
 - Página sobre o autor.
 
 ### Comentários
 
-- Comentários associados aos artigos, com autor e data.
+- Comentários associados às postagens, com autor e data.
 - Ações de criação, edição e remoção conforme as permissões do usuário.
 - Moderação de comentários pela administração.
 
@@ -33,10 +33,12 @@ A aplicação reúne publicação de artigos técnicos, leitura de conteúdo em 
 ### Administração
 
 - Painel administrativo protegido por autenticação e autorização.
-- Criação, edição e remoção de artigos.
+- Criação, edição e remoção de postagens.
 - Publicação e atualização de conteúdo.
 - Moderação de comentários.
 - Ações administrativas disponíveis apenas para os papéis autorizados pelo back-end.
+- O item **Adicionar postagem** é exibido na tela de postagens apenas para usuários com papel `owner`.
+- Ao acioná-lo, um modal é aberto; o editor de postagens será implementado quando o contrato da API de postagens estiver definido.
 
 ### Experiência
 
@@ -219,8 +221,8 @@ Além de `src/`, o repositório inclui `public/` (assets estáticos e `_headers`
 | Rota | Página |
 |---|---|
 | `/` | Início |
-| `/artigos` | Listagem de artigos |
-| `/artigos/:slug` | Leitura de artigo |
+| `/postagens` | Listagem de postagens |
+| `/postagens/:slug` | Leitura de postagem |
 | `/sobre` | Sobre o autor |
 | `/login` | Autenticação |
 | `/oauth/callback` | Retorno do login com Google (token ou erro) |
@@ -237,9 +239,8 @@ Além de `src/`, o repositório inclui `public/` (assets estáticos e `_headers`
 | Rota | Página |
 |---|---|
 | `/admin` | Visão geral administrativa |
-| `/admin/artigos` | Gerenciamento de artigos |
-| `/admin/artigos/novo` | Criação de artigo |
-| `/admin/artigos/:id/editar` | Edição de artigo |
+| `/admin/postagens` | Gerenciamento de postagens |
+| `/admin/postagens/:id/editar` | Edição de postagem |
 
 Rotas administrativas exigem autenticação e autorização. A verificação definitiva de permissões é sempre realizada pelo back-end.
 
@@ -253,12 +254,16 @@ Rotas administrativas exigem autenticação e autorização. A verificação def
 - O nome de exibição usa o claim `name`; se estiver ausente ou vazio, usa o `sub` (e-mail/username).
 - Falhas do OAuth são tratadas em `/oauth/callback?error=<código>` e `/oauth/failure?reason=<código>`, com mensagens específicas por código:
   - `username_already_exists`: já existe uma conta com o e-mail; orienta a entrar com e-mail e senha.
+  - `invalid_email`: o e-mail da conta Google não pode ser usado no blog; orienta a usar outro e-mail ou entrar com e-mail e senha.
   - `oauth_failed`: falha genérica na autenticação com o Google.
   - Códigos desconhecidos usam uma mensagem genérica.
 - Nenhum token é armazenado em `localStorage` ou `sessionStorage`.
-- Refresh token em cookie `HttpOnly`, `Secure` e com `SameSite` definido pelo back-end.
-- O cliente HTTP centralizado adiciona o token às requisições autenticadas e envia `credentials: "include"` para permitir o uso do cookie de refresh.
-- Renovação controlada do access token e logout com invalidação da sessão.
+- Refresh token em cookie `HttpOnly`, `Secure` e com `SameSite` definido pelo back-end. O contrato e o modelo de dados estão em [`docs/04-auth-refresh-token.md`](docs/04-auth-refresh-token.md).
+- Bootstrap de sessão: ao carregar a aplicação, `AuthProvider` chama `POST /api/v1/auth/refresh` uma única vez e restaura a sessão a partir do cookie. Enquanto isso, `isBootstrapping` evita o "pisca-deslogado".
+- Renovação transparente: uma resposta `401` em rota autenticada dispara um refresh único (compartilhado entre requisições concorrentes) e repete a requisição original uma vez.
+- Logout limpa o estado local e chama `POST /api/v1/auth/logout` (best effort) para revogar o refresh e limpar o cookie.
+- CSRF: o token é obtido em `GET /api/v1/auth/csrf` e enviado no header `X-XSRF-TOKEN` em `POST`/`PUT`/`PATCH`/`DELETE`; um `403` de CSRF renova o token e repete a requisição uma vez.
+- O cliente HTTP centralizado (`src/services/http.ts`) monta a URL base, envia `credentials: "include"` e padroniza erros em `ApiError`; `src/services/api.ts` cuida de autenticação, CSRF e retries.
 - Rotas protegidas na interface, sem substituir a autorização do servidor.
 - A autorização definitiva é responsabilidade do back-end; informações fornecidas pela interface não são confiáveis.
 - Conteúdo Markdown é tratado como não confiável; HTML arbitrário não é renderizado sem sanitização.
@@ -269,7 +274,7 @@ Rotas administrativas exigem autenticação e autorização. A verificação def
 | Papel | Escopo |
 |---|---|
 | `owner` | Acesso completo ao sistema |
-| `admin` | Gestão de artigos e moderação de comentários |
+| `admin` | Gestão de postagens e moderação de comentários |
 | `visitor` | Leitura de conteúdo e interações permitidas pelo back-end |
 
 ## Design e acessibilidade
@@ -295,7 +300,7 @@ A estratégia de testes inclui:
 
 - **Testes unitários:** schemas, serviços, funções auxiliares e hooks.
 - **Testes de componentes:** formulários, estados de erro e interações com React Testing Library.
-- **Testes end-to-end:** fluxos críticos como login, leitura de artigos, comentários e administração com Playwright.
+- **Testes end-to-end:** fluxos críticos como login, leitura de postagens, comentários e administração com Playwright.
 
 Cenários de sucesso, erro, carregamento e ausência de dados devem ser cobertos.
 
@@ -374,7 +379,7 @@ No fluxo com GitHub Actions, as variáveis `VITE_*` são definidas no próprio w
 
 #### Roteamento SPA
 
-A aplicação usa `createBrowserRouter` e possui apenas o `index.html` na raiz do build. Nesse cenário, o Cloudflare Pages serve o `index.html` automaticamente para caminhos que não correspondem a um arquivo estático, permitindo acesso direto e recarregamento em rotas como `/login`, `/artigos` e `/artigos/:slug`.
+A aplicação usa `createBrowserRouter` e possui apenas o `index.html` na raiz do build. Nesse cenário, o Cloudflare Pages serve o `index.html` automaticamente para caminhos que não correspondem a um arquivo estático, permitindo acesso direto e recarregamento em rotas como `/login`, `/postagens` e `/postagens/:slug`.
 
 Não adicione um `404.html` na raiz do build sem configurar o fallback: um `404.html` de nível superior desativa o comportamento automático de SPA do Pages.
 
@@ -420,7 +425,7 @@ Caso previews sejam adicionados ao pipeline, os domínios mudam a cada deploy; r
 - [ ] Node fixado em `22.12.0`
 - [ ] Workflow executou lint, testes e build com sucesso
 - [ ] Deploy automático da `main` concluído
-- [ ] Acesso direto a `/login` e `/artigos/:slug` validado
+- [ ] Acesso direto a `/login` e `/postagens/:slug` validado
 - [ ] Headers e cache verificados no domínio publicado
 - [ ] CORS e cookies validados com a API real
 

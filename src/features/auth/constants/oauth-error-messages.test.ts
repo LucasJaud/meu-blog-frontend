@@ -9,6 +9,12 @@ describe("resolveOAuthErrorMessage", () => {
     );
   });
 
+  it("mapeia e-mail inválido para o blog", () => {
+    expect(resolveOAuthErrorMessage("invalid_email")).toBe(
+      "O e-mail da sua conta Google não pode ser usado neste blog. Use outro e-mail ou entre com e-mail e senha.",
+    );
+  });
+
   it("mapeia falha genérica do OAuth", () => {
     expect(resolveOAuthErrorMessage("oauth_failed")).toBe(
       "Não foi possível concluir a autenticação com o Google. Tente novamente.",

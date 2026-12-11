@@ -19,7 +19,11 @@
 | TanStack Query | Cache e requisições assíncronas |
 | Fetch API | Comunicação HTTP nativa do navegador |
 
-O cliente HTTP é baseado na Fetch API nativa, sem dependências externas, e fica centralizado em `src/services/api.ts`.
+O cliente HTTP é baseado na Fetch API nativa, sem dependências externas, e fica centralizado em `src/services`:
+
+- `http.ts`: primitivas de requisição (URL base, `credentials: "include"`, JSON, `ApiError`);
+- `csrf.ts`: bootstrap e cache do token CSRF;
+- `api.ts`: `Authorization`, header `X-XSRF-TOKEN` em métodos mutáveis, retry de `401` (refresh) e de `403` (CSRF).
 
 ## 3. Formulários e validação
 
@@ -28,7 +32,7 @@ O cliente HTTP é baseado na Fetch API nativa, sem dependências externas, e fic
 | React Hook Form | Gerenciamento de formulários |
 | Zod | Validação de dados e schemas |
 
-## 4. Conteúdo dos artigos
+## 4. Conteúdo das postagens
 
 | Tecnologia | Responsabilidade |
 |---|---|

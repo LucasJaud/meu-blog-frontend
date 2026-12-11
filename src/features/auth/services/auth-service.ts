@@ -8,6 +8,7 @@ import { api, ApiError } from "@/services/api";
 import { AuthError } from "./auth-error";
 import { createUserFromAccessToken } from "./jwt";
 import { mockLogin } from "./mock-auth";
+import { refreshSession } from "./session-refresh";
 
 interface LoginResponse {
   accessToken: string;
@@ -61,5 +62,19 @@ export const authService = {
     }
 
     return loginWithRealApi(credentials);
+  },
+  refresh(): Promise<AuthSession | null> {
+    return refreshSession();
+  },
+  async logout(): Promise<void> {
+    if (env.isMockEnabled) {
+      return;
+    }
+
+    try {
+      await api.post("/api/v1/auth/logout");
+    } catch {
+      // Logout é best effort: o estado local já foi limpo.
+    }
   },
 };

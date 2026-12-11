@@ -9,6 +9,7 @@ Esta pasta reúne a documentação técnica e as decisões arquiteturais do fron
 | `01-architecture.md` | Arquitetura, organização de pastas e fluxo de dados |
 | `02-tech-stack.md` | Tecnologias, dependências e justificativas |
 | `03-design-system.md` | Cores, tipografia, componentes e temas |
+| `04-auth-refresh-token.md` | Sessão, refresh token no Postgres, contrato da API e bootstrap no front |
 
 ## Diretrizes
 

@@ -1,10 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const { envState } = vi.hoisted(() => ({
-  envState: { isMockEnabled: true },
+  envState: { isMockEnabled: true, apiUrl: "" },
 }));
 
 vi.mock("@/app/env", () => ({ env: envState }));
+
+import { clearCsrfToken } from "@/services/csrf";
 
 import { authService } from "./auth-service";
 import { MOCK_PASSWORD } from "./mock-auth";
@@ -17,6 +19,10 @@ function jsonResponse(body: unknown, init: ResponseInit = {}) {
     headers: { "Content-Type": "application/json" },
     ...init,
   });
+}
+
+function csrfResponse() {
+  return jsonResponse({ headerName: "X-XSRF-TOKEN", token: "csrf-token" });
 }
 
 function encodeBase64Url(value: object): string {
@@ -43,10 +49,12 @@ beforeEach(() => {
   envState.isMockEnabled = true;
   fetchMock.mockReset();
   vi.stubGlobal("fetch", fetchMock);
+  clearCsrfToken();
 });
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  clearCsrfToken();
 });
 
 describe("authService", () => {
@@ -69,7 +77,8 @@ describe("authService", () => {
       role: "OWNER",
     });
 
-    fetchMock.mockResolvedValue(
+    fetchMock.mockResolvedValueOnce(csrfResponse());
+    fetchMock.mockResolvedValueOnce(
       jsonResponse({
         accessToken,
         tokenType: "Bearer",
@@ -92,10 +101,14 @@ describe("authService", () => {
       },
     });
 
-    const [url, init] = fetchMock.mock.calls[0];
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+
+    const [url, init] = fetchMock.mock.calls[1];
+    const headers = new Headers(init?.headers);
 
     expect(url).toMatch(/\/api\/v1\/auth\/login$/);
     expect(init?.method).toBe("POST");
+    expect(headers.get("X-XSRF-TOKEN")).toBe("csrf-token");
     expect(init?.body).toBe(
       JSON.stringify({
         username: "lucas@dev.blog",
@@ -107,7 +120,8 @@ describe("authService", () => {
   it("traduz credenciais inválidas da API para uma mensagem amigável", async () => {
     envState.isMockEnabled = false;
 
-    fetchMock.mockResolvedValue(new Response(null, { status: 401 }));
+    fetchMock.mockResolvedValueOnce(csrfResponse());
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 401 }));
 
     await expect(
       authService.login({
@@ -120,7 +134,8 @@ describe("authService", () => {
   it("rejeita uma resposta com token inválido", async () => {
     envState.isMockEnabled = false;
 
-    fetchMock.mockResolvedValue(
+    fetchMock.mockResolvedValueOnce(csrfResponse());
+    fetchMock.mockResolvedValueOnce(
       jsonResponse({
         accessToken: "token-invalido",
         tokenType: "Bearer",
@@ -134,5 +149,32 @@ describe("authService", () => {
         password: "senha-segura",
       }),
     ).rejects.toThrow("Token de acesso inválido.");
+  });
+
+  it("não chama a API no logout quando o mock está habilitado", async () => {
+    await expect(authService.logout()).resolves.toBeUndefined();
+
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("chama o logout da API e limpa a sessão", async () => {
+    envState.isMockEnabled = false;
+
+    fetchMock.mockResolvedValueOnce(csrfResponse());
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 }));
+
+    await expect(authService.logout()).resolves.toBeUndefined();
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock.mock.calls[1][0]).toMatch(/\/api\/v1\/auth\/logout$/);
+  });
+
+  it("não propaga falhas de rede no logout", async () => {
+    envState.isMockEnabled = false;
+
+    fetchMock.mockRejectedValueOnce(new Error("offline"));
+    fetchMock.mockRejectedValueOnce(new Error("offline"));
+
+    await expect(authService.logout()).resolves.toBeUndefined();
   });
 });

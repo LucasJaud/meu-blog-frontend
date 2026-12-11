@@ -17,7 +17,7 @@ const socialLinks = [
 ];
 
 export function MainLayout() {
-  const { user, isAuthenticated, logout } = useAuth();
+  const { user, isAuthenticated, isBootstrapping, logout } = useAuth();
 
   const navClass = ({ isActive }: { isActive: boolean }) =>
     `text-sm transition-colors hover:text-primary ${
@@ -40,15 +40,15 @@ export function MainLayout() {
               Início
             </NavLink>
 
-            <NavLink to="/artigos" className={navClass}>
-              Artigos
+            <NavLink to="/postagens" className={navClass}>
+              Postagens
             </NavLink>
 
             <NavLink to="/sobre" className={navClass}>
               Sobre
             </NavLink>
 
-            {isAuthenticated && user ? (
+            {isBootstrapping ? null : isAuthenticated && user ? (
               <div className="flex items-center gap-2">
                 <span className="hidden items-center gap-2 sm:flex">
                   <span className="text-sm text-foreground">

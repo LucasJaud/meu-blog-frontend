@@ -9,7 +9,17 @@ import { LoginForm } from "@/features/auth/components/login-form";
 import { useAuth } from "@/features/auth/context/auth-context";
 
 export function LoginPage() {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, isBootstrapping } = useAuth();
+
+  if (isBootstrapping) {
+    return (
+      <div className="mx-auto w-full max-w-md py-16 text-center">
+        <p role="status" className="text-sm text-muted-foreground">
+          Carregando sessão...
+        </p>
+      </div>
+    );
+  }
 
   if (isAuthenticated) {
     return <Navigate to="/" replace />;
@@ -28,7 +38,7 @@ export function LoginPage() {
           </h1>
 
           <p className="text-sm text-muted-foreground">
-            Entre para gerenciar artigos e acompanhar o blog.
+            Entre para gerenciar postagens e acompanhar o blog.
           </p>
         </CardHeader>
 

@@ -33,7 +33,9 @@ src/
 ├── layouts/
 ├── pages/
 ├── services/
-│   └── api.ts
+│   ├── api.ts
+│   ├── csrf.ts
+│   └── http.ts
 ├── hooks/
 ├── lib/
 ├── styles/
@@ -132,6 +134,8 @@ A aplicação utilizará:
 - Renovação controlada do access token.
 - Proteção de rotas na interface.
 
+O modelo de dados, o contrato da API e o fluxo de rotação do refresh token estão detalhados em [`04-auth-refresh-token.md`](04-auth-refresh-token.md).
+
 O back-end continuará responsável por validar identidade, permissões e autorização.
 
 ## 7. Rotas previstas
@@ -139,8 +143,8 @@ O back-end continuará responsável por validar identidade, permissões e autori
 ### Públicas
 
 - `/` — Página inicial.
-- `/artigos` — Listagem de artigos.
-- `/artigos/:slug` — Visualização de artigo.
+- `/postagens` — Listagem de postagens.
+- `/postagens/:slug` — Visualização de postagem.
 - `/sobre` — Página sobre o autor.
 - `/login` — Autenticação.
 
@@ -151,9 +155,8 @@ O back-end continuará responsável por validar identidade, permissões e autori
 ### Administração
 
 - `/admin`
-- `/admin/artigos`
-- `/admin/artigos/novo`
-- `/admin/artigos/:id/editar`
+- `/admin/postagens`
+- `/admin/postagens/:id/editar`
 
 A implementação das rotas administrativas deverá considerar permissões verificadas pelo back-end.
 
@@ -161,6 +164,6 @@ A implementação das rotas administrativas deverá considerar permissões verif
 
 O projeto começa com Vite e React.
 
-Como o blog depende de páginas públicas indexáveis, será necessário avaliar pré-renderização ou SSR para artigos e páginas públicas.
+Como o blog depende de páginas públicas indexáveis, será necessário avaliar pré-renderização ou SSR para postagens e páginas públicas.
 
 Essa decisão deve ser validada antes de considerar a aplicação pronta para produção. Uma SPA convencional não deve ser presumida como suficiente para todas as necessidades de SEO.
