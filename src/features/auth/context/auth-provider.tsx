@@ -45,6 +45,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
           setUser(session.user);
         }
       })
+      .catch(() => {
+        // Falha transitória de rede não deve quebrar o bootstrap da sessão.
+      })
       .finally(() => {
         if (active) {
           setIsBootstrapping(false);

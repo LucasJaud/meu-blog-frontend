@@ -15,6 +15,7 @@ const CSRF_ENDPOINT = "/api/v1/auth/csrf";
 
 let currentToken: CsrfToken | null = null;
 let pending: Promise<CsrfToken | null> | null = null;
+let generation = 0;
 
 export function getCsrfToken(): CsrfToken | null {
   return currentToken;
@@ -22,6 +23,8 @@ export function getCsrfToken(): CsrfToken | null {
 
 export function clearCsrfToken(): void {
   currentToken = null;
+  generation += 1;
+  pending = null;
 }
 
 /**
@@ -34,15 +37,30 @@ export function ensureCsrfToken(): Promise<CsrfToken | null> {
   }
 
   if (!pending) {
-    pending = loadCsrfToken().finally(() => {
-      pending = null;
-    });
+    const requestGeneration = generation;
+    const request = fetchCsrfToken()
+      .then((token) => {
+        if (requestGeneration !== generation) {
+          return currentToken;
+        }
+        if (!token) {
+          return null;
+        }
+        currentToken = token;
+        return currentToken;
+      })
+      .finally(() => {
+        if (pending === request) {
+          pending = null;
+        }
+      });
+    pending = request;
   }
 
   return pending;
 }
 
-async function loadCsrfToken(): Promise<CsrfToken | null> {
+async function fetchCsrfToken(): Promise<CsrfToken | null> {
   try {
     const response = await apiFetch<CsrfTokenResponse>(CSRF_ENDPOINT, {
       method: "GET",
@@ -52,14 +70,11 @@ async function loadCsrfToken(): Promise<CsrfToken | null> {
       return null;
     }
 
-    currentToken = {
+    return {
       headerName: response.headerName || FALLBACK_HEADER_NAME,
       token: response.token,
     };
-
-    return currentToken;
   } catch {
-    clearCsrfToken();
     return null;
   }
 }

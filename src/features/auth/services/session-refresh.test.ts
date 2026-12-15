@@ -8,7 +8,11 @@ vi.mock("@/app/env", () => ({ env: envState }));
 
 import { clearCsrfToken } from "@/services/csrf";
 
-import { clearAccessToken, getAccessToken } from "./access-token";
+import {
+  clearAccessToken,
+  getAccessToken,
+  setAccessToken,
+} from "./access-token";
 import { refreshSession } from "./session-refresh";
 
 const fetchMock = vi.fn<typeof fetch>();
@@ -105,12 +109,13 @@ describe("refreshSession", () => {
     expect(getAccessToken()).toBeNull();
   });
 
-  it("permanece anônimo em falha de rede", async () => {
+  it("propaga falha de rede sem limpar o access token em memória", async () => {
     fetchMock.mockResolvedValueOnce(csrfResponse());
     fetchMock.mockRejectedValueOnce(new Error("offline"));
+    setAccessToken("existing-token");
 
-    await expect(refreshSession()).resolves.toBeNull();
-    expect(getAccessToken()).toBeNull();
+    await expect(refreshSession()).rejects.toThrow("offline");
+    expect(getAccessToken()).toBe("existing-token");
   });
 
   it("compartilha um único refresh entre chamadas concorrentes", async () => {

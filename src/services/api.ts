@@ -87,7 +87,8 @@ async function request<T>(
       error instanceof ApiError &&
       error.status === 403 &&
       isMutating(method) &&
-      !retryCsrf
+      !retryCsrf &&
+      !getAccessToken()
     ) {
       // Um 403 inesperado em método mutável pode indicar token CSRF
       // desatualizado. Renova o token e tenta uma única vez.

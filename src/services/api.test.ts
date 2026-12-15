@@ -110,8 +110,10 @@ describe("api", () => {
   });
 
   it("lança ApiError com status e corpo da resposta", async () => {
-    fetchMock.mockResolvedValue(
-      jsonResponse({ message: "Não autorizado" }, { status: 401 }),
+    fetchMock.mockImplementation(() =>
+      Promise.resolve(
+        jsonResponse({ message: "Não autorizado" }, { status: 401 }),
+      ),
     );
 
     const error = await api.get("/articles/1").catch((reason: unknown) => reason);
