@@ -10,6 +10,7 @@ Esta pasta reúne a documentação técnica e as decisões arquiteturais do fron
 | `02-tech-stack.md` | Tecnologias, dependências e justificativas |
 | `03-design-system.md` | Cores, tipografia, componentes e temas |
 | `04-auth-refresh-token.md` | Sessão, refresh token no Postgres, contrato da API e bootstrap no front |
+| `05-posts-integration.md` | Contrato de postagens/categorias, decisões de UI e pendências |
 
 ## Diretrizes
 

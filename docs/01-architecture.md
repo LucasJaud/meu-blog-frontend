@@ -134,7 +134,7 @@ A aplicação utilizará:
 - Renovação controlada do access token.
 - Proteção de rotas na interface.
 
-O modelo de dados, o contrato da API e o fluxo de rotação do refresh token estão detalhados em [`04-auth-refresh-token.md`](04-auth-refresh-token.md).
+O modelo de dados, o contrato da API e o fluxo de rotação do refresh token estão detalhados em [`04-auth-refresh-token.md`](04-auth-refresh-token.md). A integração de postagens e categorias está em [`05-posts-integration.md`](05-posts-integration.md).
 
 O back-end continuará responsável por validar identidade, permissões e autorização.
 
@@ -147,6 +147,7 @@ O back-end continuará responsável por validar identidade, permissões e autori
 - `/postagens/:slug` — Visualização de postagem.
 - `/sobre` — Página sobre o autor.
 - `/login` — Autenticação.
+- `/cadastro` — Cadastro de usuário.
 
 ### Autenticadas
 

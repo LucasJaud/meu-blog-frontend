@@ -51,6 +51,16 @@ export const router = createBrowserRouter([
           return { Component: LoginPage };
         },
       },
+      {
+        path: "cadastro",
+        lazy: async () => {
+          const { RegisterPage } = await import(
+            "../../pages/register-page"
+          );
+
+          return { Component: RegisterPage };
+        },
+      },
     ],
   },
 ]);

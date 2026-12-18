@@ -2,6 +2,7 @@ import { env } from "@/app/env";
 import type {
   AuthSession,
   LoginCredentials,
+  RegisterCredentials,
 } from "@/features/auth/types/auth";
 import { api, ApiError } from "@/services/api";
 
@@ -55,6 +56,30 @@ async function loginWithRealApi(
   }
 }
 
+async function registerWithRealApi(
+  credentials: RegisterCredentials,
+): Promise<void> {
+  try {
+    await api.post("/api/v1/auth/register", {
+      name: credentials.name,
+      username: credentials.email,
+      password: credentials.password,
+    });
+  } catch (error) {
+    if (error instanceof ApiError) {
+      if (error.status === 409) {
+        throw new AuthError("Este e-mail já está cadastrado.");
+      }
+
+      throw new AuthError(error.message);
+    }
+
+    throw new AuthError(
+      "Não foi possível conectar ao serviço de autenticação.",
+    );
+  }
+}
+
 export const authService = {
   login(credentials: LoginCredentials): Promise<AuthSession> {
     if (env.isMockEnabled) {
@@ -62,6 +87,13 @@ export const authService = {
     }
 
     return loginWithRealApi(credentials);
+  },
+  async register(credentials: RegisterCredentials): Promise<void> {
+    if (env.isMockEnabled) {
+      return;
+    }
+
+    await registerWithRealApi(credentials);
   },
   refresh(): Promise<AuthSession | null> {
     return refreshSession();

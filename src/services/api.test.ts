@@ -126,6 +126,27 @@ describe("api", () => {
     });
   });
 
+  it("usa o campo msg quando o back-end não envia message", async () => {
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse(
+        {
+          name: "InvalidCategoryException",
+          msg: "Categoria nao existe!",
+          datetime: "2026-12-17T12:00:00Z",
+        },
+        { status: 400 },
+      ),
+    );
+
+    const error = await api.get("/articles/1").catch((reason: unknown) => reason);
+
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toMatchObject({
+      status: 400,
+      message: "Categoria nao existe!",
+    });
+  });
+
   it("retorna undefined para respostas sem conteúdo", async () => {
     fetchMock.mockResolvedValueOnce(csrfResponse());
     fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 }));

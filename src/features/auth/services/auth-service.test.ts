@@ -151,6 +151,62 @@ describe("authService", () => {
     ).rejects.toThrow("Token de acesso inválido.");
   });
 
+  it("cadastra um usuário na API real com o e-mail no campo username", async () => {
+    envState.isMockEnabled = false;
+
+    fetchMock.mockResolvedValueOnce(csrfResponse());
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse(
+        {
+          id: 1,
+          username: "novo@dev.blog",
+          name: "Novo Usuário",
+          role: "VISITOR",
+        },
+        { status: 201 },
+      ),
+    );
+
+    await expect(
+      authService.register({
+        name: "Novo Usuário",
+        email: "novo@dev.blog",
+        password: "senha-segura",
+      }),
+    ).resolves.toBeUndefined();
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+
+    const [url, init] = fetchMock.mock.calls[1];
+    const headers = new Headers(init?.headers);
+
+    expect(url).toMatch(/\/api\/v1\/auth\/register$/);
+    expect(init?.method).toBe("POST");
+    expect(headers.get("X-XSRF-TOKEN")).toBe("csrf-token");
+    expect(init?.body).toBe(
+      JSON.stringify({
+        name: "Novo Usuário",
+        username: "novo@dev.blog",
+        password: "senha-segura",
+      }),
+    );
+  });
+
+  it("traduz conflito de cadastro para uma mensagem amigável", async () => {
+    envState.isMockEnabled = false;
+
+    fetchMock.mockResolvedValueOnce(csrfResponse());
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 409 }));
+
+    await expect(
+      authService.register({
+        name: "Novo Usuário",
+        email: "novo@dev.blog",
+        password: "senha-segura",
+      }),
+    ).rejects.toThrow("Este e-mail já está cadastrado.");
+  });
+
   it("não chama a API no logout quando o mock está habilitado", async () => {
     await expect(authService.logout()).resolves.toBeUndefined();
 

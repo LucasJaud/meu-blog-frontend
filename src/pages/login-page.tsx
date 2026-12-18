@@ -48,6 +48,16 @@ export function LoginPage() {
       </Card>
 
       <p className="mt-6 text-center text-sm text-muted-foreground">
+        Não tem uma conta?{" "}
+        <Link
+          to="/cadastro"
+          className="text-link underline-offset-4 hover:underline"
+        >
+          Criar conta
+        </Link>
+      </p>
+
+      <p className="mt-2 text-center text-sm text-muted-foreground">
         <Link
           to="/"
           className="text-link underline-offset-4 hover:underline"

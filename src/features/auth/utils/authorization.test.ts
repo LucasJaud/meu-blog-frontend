@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { AuthUser } from "@/features/auth/types/auth";
 
-import { isOwner } from "./authorization";
+import { canManagePosts } from "./authorization";
 
 const baseUser: AuthUser = {
   id: "user-1",
@@ -11,20 +11,20 @@ const baseUser: AuthUser = {
   role: "owner",
 };
 
-describe("isOwner", () => {
+describe("canManagePosts", () => {
   it("autoriza o owner", () => {
-    expect(isOwner(baseUser)).toBe(true);
+    expect(canManagePosts(baseUser)).toBe(true);
   });
 
-  it("bloqueia o admin", () => {
-    expect(isOwner({ ...baseUser, role: "admin" })).toBe(false);
+  it("autoriza o admin", () => {
+    expect(canManagePosts({ ...baseUser, role: "admin" })).toBe(true);
   });
 
   it("bloqueia o visitante", () => {
-    expect(isOwner({ ...baseUser, role: "visitor" })).toBe(false);
+    expect(canManagePosts({ ...baseUser, role: "visitor" })).toBe(false);
   });
 
   it("bloqueia usuário não autenticado", () => {
-    expect(isOwner(null)).toBe(false);
+    expect(canManagePosts(null)).toBe(false);
   });
 });

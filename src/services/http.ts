@@ -21,11 +21,27 @@ export class ApiError extends Error {
   }
 }
 
-function resolveErrorMessage(body: unknown, status: number): string {
-  if (typeof body === "object" && body !== null && "message" in body) {
-    const { message } = body as { message?: unknown };
+function readMessageField(body: Record<string, unknown>): string | null {
+  for (const field of ["message", "msg", "reason", "detail"]) {
+    const value = body[field];
 
-    if (typeof message === "string" && message.trim()) {
+    if (typeof value === "string" && value.trim()) {
+      return value;
+    }
+  }
+
+  return null;
+}
+
+function resolveErrorMessage(body: unknown, status: number): string {
+  if (typeof body === "string" && body.trim()) {
+    return body;
+  }
+
+  if (typeof body === "object" && body !== null) {
+    const message = readMessageField(body as Record<string, unknown>);
+
+    if (message) {
       return message;
     }
   }
