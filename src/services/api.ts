@@ -45,7 +45,10 @@ async function send<T>(
     headers.set("Authorization", `Bearer ${token}`);
   }
 
-  if (isMutating(method) && !headers.has("X-XSRF-TOKEN")) {
+  // O back-end dispensa CSRF quando há `Authorization: Bearer`. Buscar o
+  // token apenas em requisições anônimas evita gastar cota do rate limit de
+  // autenticação em mutações autenticadas.
+  if (isMutating(method) && !token && !headers.has("X-XSRF-TOKEN")) {
     const csrf = await ensureCsrfToken();
 
     if (csrf) {

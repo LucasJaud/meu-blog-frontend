@@ -131,6 +131,55 @@ describe("authService", () => {
     ).rejects.toThrow("E-mail ou senha inválidos.");
   });
 
+  it("preserva status e Retry-After quando o login excede o rate limit", async () => {
+    envState.isMockEnabled = false;
+
+    fetchMock.mockResolvedValueOnce(csrfResponse());
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse(
+        { message: "Limite de requisições excedido!" },
+        { status: 429, headers: { "Retry-After": "15" } },
+      ),
+    );
+
+    await expect(
+      authService.login({
+        email: "lucas@dev.blog",
+        password: "senha-segura",
+      }),
+    ).rejects.toMatchObject({
+      name: "AuthError",
+      status: 429,
+      retryAfterSeconds: 15,
+      message: "Muitas requisições. Aguarde 15 segundos e tente novamente.",
+    });
+  });
+
+  it("preserva status e Retry-After quando o cadastro excede o rate limit", async () => {
+    envState.isMockEnabled = false;
+
+    fetchMock.mockResolvedValueOnce(csrfResponse());
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse(
+        { message: "Limite de requisições excedido!" },
+        { status: 429, headers: { "Retry-After": "20" } },
+      ),
+    );
+
+    await expect(
+      authService.register({
+        name: "Novo Usuário",
+        email: "novo@dev.blog",
+        password: "senha-segura",
+      }),
+    ).rejects.toMatchObject({
+      name: "AuthError",
+      status: 429,
+      retryAfterSeconds: 20,
+      message: "Muitas requisições. Aguarde 20 segundos e tente novamente.",
+    });
+  });
+
   it("rejeita uma resposta com token inválido", async () => {
     envState.isMockEnabled = false;
 

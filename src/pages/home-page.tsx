@@ -11,9 +11,10 @@ import { usePosts } from "@/features/articles/hooks/use-posts";
 import { Hero } from "@/features/home/components/hero";
 import { NowSection } from "@/features/home/components/now-section";
 import { SectionHeading } from "@/features/home/components/section-heading";
+import { getErrorMessage } from "@/services/http";
 
 export function HomePage() {
-  const { data, isPending, isError, refetch } = usePosts({
+  const { data, isPending, isError, error, refetch } = usePosts({
     page: 0,
     size: 4,
   });
@@ -57,7 +58,10 @@ export function HomePage() {
         </>
       ) : isError ? (
         <PostsError
-          message="Não foi possível carregar as postagens."
+          message={getErrorMessage(
+            error,
+            "Não foi possível carregar as postagens.",
+          )}
           onRetry={() => void refetch()}
         />
       ) : !featured ? (

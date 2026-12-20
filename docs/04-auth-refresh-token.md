@@ -256,7 +256,7 @@ RETURNING id, user_id, family_id;
 - O back-end usa `CookieCsrfTokenRepository` com cookie `XSRF-TOKEN` legível por JavaScript e exige o header `X-XSRF-TOKEN` em `POST`/`PUT`/`PATCH`/`DELETE` sem `Authorization: Bearer`.
 - `GET /api/v1/auth/csrf` (pública) devolve `{ headerName, token }` e materializa o cookie. O front usa essa rota como bootstrap: assim funciona também quando o cookie não é legível via `document.cookie` (front e API em sites diferentes).
 - `src/services/csrf.ts` guarda o token em memória e faz uma única busca por sessão (`ensureCsrfToken`, single-flight).
-- `src/services/api.ts` injeta o header em métodos mutáveis e, se receber `403` de CSRF, descarta o token, busca outro e repete a requisição **uma vez**.
+- `src/services/api.ts` injeta o header em métodos mutáveis sem access token (com `Authorization: Bearer` o back-end dispensa CSRF) e, se receber `403` de CSRF, descarta o token, busca outro e repete a requisição **uma vez**.
 - O token CSRF não é um segredo de sessão: fica em memória junto com o access token e é descartado no logout.
 
 ## 8. Integração no front-end
@@ -267,9 +267,9 @@ Nenhum token vai para storage. O que muda é o ciclo de vida da sessão.
 
 | Arquivo | Responsabilidade |
 |---|---|
-| `src/services/http.ts` | Primitivas HTTP: URL base, `credentials: "include"`, JSON, `ApiError` |
+| `src/services/http.ts` | Primitivas HTTP: URL base, `credentials: "include"`, JSON, `ApiError` (inclui `Retry-After` em `429`) |
 | `src/services/csrf.ts` | Dono do token CSRF em memória, com bootstrap single-flight |
-| `src/services/api.ts` | Header `Authorization`, header CSRF em métodos mutáveis, retry de `401` (refresh) e de `403` (CSRF) |
+| `src/services/api.ts` | Header `Authorization`, header CSRF em métodos mutáveis sem Bearer, retry de `401` (refresh) e de `403` (CSRF) |
 | `src/features/auth/services/access-token.ts` | Access token em memória (sem mudança) |
 | `src/features/auth/services/session-refresh.ts` | Refresh single-flight a partir do cookie; monta o usuário pelos claims |
 | `src/features/auth/services/auth-service.ts` | `login()`, `refresh()` e `logout()` (best effort) |

@@ -9,6 +9,7 @@ import {
   estimateReadingTime,
   formatPublishedAt,
 } from "@/features/articles/utils/article-format";
+import { getErrorMessage } from "@/services/http";
 
 function PostNotFound() {
   return (
@@ -38,7 +39,7 @@ export function ArticlePage() {
   const { slug } = useParams();
   const postSlug = slug?.trim() ? slug.trim() : null;
 
-  const { data: post, isPending, isError, refetch } = usePost(postSlug);
+  const { data: post, isPending, isError, error, refetch } = usePost(postSlug);
 
   if (postSlug === null) {
     return <PostNotFound />;
@@ -64,7 +65,10 @@ export function ArticlePage() {
     return (
       <div className="mx-auto max-w-3xl">
         <PostsError
-          message="Não foi possível carregar a postagem."
+          message={getErrorMessage(
+            error,
+            "Não foi possível carregar a postagem.",
+          )}
           onRetry={() => void refetch()}
         />
       </div>

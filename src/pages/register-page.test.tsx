@@ -19,6 +19,7 @@ import {
   AuthContext,
   type AuthContextData,
 } from "@/features/auth/context/auth-context";
+import { AuthError } from "@/features/auth/services/auth-error";
 
 import { RegisterPage } from "./register-page";
 
@@ -122,5 +123,35 @@ describe("RegisterPage", () => {
     expect(
       await screen.findByText("Este e-mail já está cadastrado."),
     ).toBeTruthy();
+  });
+
+  it("exibe o erro e bloqueia o envio durante o cooldown de 429", async () => {
+    const user = userEvent.setup();
+    registerMock.mockRejectedValue(
+      new AuthError(
+        "Muitas requisições. Aguarde 30 segundos e tente novamente.",
+        { status: 429, retryAfterSeconds: 30 },
+      ),
+    );
+
+    renderPage();
+
+    await user.type(screen.getByLabelText(/nome/i), "Lucas");
+    await user.type(screen.getByLabelText(/e-mail/i), "lucas@example.com");
+    await user.type(screen.getByLabelText(/^senha$/i), "senha-segura");
+    await user.type(screen.getByLabelText(/confirmar senha/i), "senha-segura");
+    await user.click(screen.getByRole("button", { name: /criar conta/i }));
+
+    expect(
+      await screen.findByText(
+        "Muitas requisições. Aguarde 30 segundos e tente novamente.",
+      ),
+    ).toBeTruthy();
+
+    const submitButton = screen.getByRole("button", {
+      name: /aguarde 30s/i,
+    }) as HTMLButtonElement;
+
+    expect(submitButton.disabled).toBe(true);
   });
 });

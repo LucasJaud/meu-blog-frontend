@@ -18,16 +18,16 @@ import {
   useCreateCategory,
   useDeleteCategory,
 } from "@/features/articles/hooks/use-category-mutations";
-
-function resolveErrorMessage(error: unknown, fallback: string): string {
-  return error instanceof Error && error.message ? error.message : fallback;
-}
+import { useRateLimitCooldown } from "@/hooks/use-rate-limit-cooldown";
+import { getErrorMessage } from "@/services/http";
 
 export function ManageCategoriesDialog() {
   const [open, setOpen] = useState(false);
   const [newCategoryName, setNewCategoryName] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
   const [confirmingId, setConfirmingId] = useState<number | null>(null);
+  const { isCoolingDown, remainingSeconds, startCooldown } =
+    useRateLimitCooldown();
 
   const categoriesQuery = useCategories({ enabled: open });
   const createCategoryMutation = useCreateCategory();
@@ -44,6 +44,10 @@ export function ManageCategoriesDialog() {
   }
 
   async function handleCreateCategory() {
+    if (isCoolingDown) {
+      return;
+    }
+
     const name = newCategoryName.trim();
 
     if (!name) {
@@ -57,21 +61,27 @@ export function ManageCategoriesDialog() {
       await createCategoryMutation.mutateAsync(name.toLowerCase());
       setNewCategoryName("");
     } catch (error) {
+      startCooldown(error);
       setFormError(
-        resolveErrorMessage(error, "Não foi possível criar a categoria."),
+        getErrorMessage(error, "Não foi possível criar a categoria."),
       );
     }
   }
 
   async function handleDeleteCategory(id: number) {
+    if (isCoolingDown) {
+      return;
+    }
+
     setFormError(null);
 
     try {
       await deleteCategoryMutation.mutateAsync(id);
       setConfirmingId(null);
     } catch (error) {
+      startCooldown(error);
       setFormError(
-        resolveErrorMessage(error, "Não foi possível excluir a categoria."),
+        getErrorMessage(error, "Não foi possível excluir a categoria."),
       );
     }
   }
@@ -128,10 +138,16 @@ export function ManageCategoriesDialog() {
             <Button
               type="submit"
               disabled={
-                createCategoryMutation.isPending || !newCategoryName.trim()
+                createCategoryMutation.isPending ||
+                isCoolingDown ||
+                !newCategoryName.trim()
               }
             >
-              {createCategoryMutation.isPending ? "Criando..." : "Criar"}
+              {createCategoryMutation.isPending
+                ? "Criando..."
+                : isCoolingDown
+                  ? `Aguarde ${remainingSeconds}s`
+                  : "Criar"}
             </Button>
           </div>
         </form>
@@ -153,7 +169,10 @@ export function ManageCategoriesDialog() {
           ) : categoriesQuery.isError ? (
             <div role="alert" className="space-y-2 p-4">
               <p className="text-sm text-destructive">
-                Não foi possível carregar as categorias.
+                {getErrorMessage(
+                  categoriesQuery.error,
+                  "Não foi possível carregar as categorias.",
+                )}
               </p>
               <Button
                 type="button"
@@ -190,7 +209,9 @@ export function ManageCategoriesDialog() {
                         variant="destructive"
                         size="sm"
                         onClick={() => void handleDeleteCategory(category.id)}
-                        disabled={deleteCategoryMutation.isPending}
+                        disabled={
+                          deleteCategoryMutation.isPending || isCoolingDown
+                        }
                       >
                         Confirmar
                       </Button>

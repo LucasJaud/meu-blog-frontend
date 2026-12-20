@@ -71,7 +71,29 @@ e usadas apenas para filtrar postagens; o front não as extrai nem exibe.
 - Cadastro envia o e-mail no campo `username` da API; login continua exclusivamente por e-mail.
 - `ApiError` lê `message`, `msg`, `reason` e `detail`, além de corpo textual.
 
-## 3. Pendências de back-end (fora do escopo do front)
+## 3. Rate limit e tratamento de `429`
+
+O `blog-api` limita requisições por IP em dois grupos: `/api/v1/auth/**`
+(`5/min` em dev, `10/min` em prod) e demais rotas (`10/min` em dev, `30/min`
+em prod). Ao exceder, responde `429` com `Retry-After` em segundos (exposto via
+CORS) e corpo `{ "message": "Limite de requisições excedido!" }`.
+
+Comportamento do front:
+
+- `ApiError` captura `Retry-After` em `retryAfterSeconds` e troca o corpo por
+  uma mensagem amigável com o tempo de espera; sem o header, usa um padrão.
+- `QueryClient` não repete erros `4xx` (`shouldRetryQuery`), evitando consumir
+  mais cota com retries inúteis; apenas falhas de rede/`5xx` têm uma tentativa extra.
+- Formulários de login, cadastro, criação de postagem e gestão de categorias
+  usam `useRateLimitCooldown`: exibem a mensagem, desabilitam a ação e mostram
+  contagem regressiva baseada no `Retry-After` (padrão de 60s sem o header).
+- Erros de consulta (listagens, categorias e detalhe) exibem a mensagem da API
+  quando disponível.
+- `api.ts` só busca o token CSRF em métodos mutáveis **sem** access token: o
+  back-end dispensa CSRF em requisições `Bearer`, e evitar esse bootstrap
+  preserva a cota do grupo de autenticação.
+
+## 4. Pendências de back-end (fora do escopo do front)
 
 - Normalizar busca e duplicidade de categoria (criação grava minúsculo, busca é case-sensitive).
 - Tratamento de `DELETE /category/{id}` quando há postagens vinculadas.

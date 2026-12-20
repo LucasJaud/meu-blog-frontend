@@ -47,7 +47,10 @@ async function loginWithRealApi(
         throw new AuthError("E-mail ou senha inválidos.");
       }
 
-      throw new AuthError(error.message);
+      throw new AuthError(error.message, {
+        status: error.status,
+        retryAfterSeconds: error.retryAfterSeconds,
+      });
     }
 
     throw new AuthError(
@@ -71,7 +74,10 @@ async function registerWithRealApi(
         throw new AuthError("Este e-mail já está cadastrado.");
       }
 
-      throw new AuthError(error.message);
+      throw new AuthError(error.message, {
+        status: error.status,
+        retryAfterSeconds: error.retryAfterSeconds,
+      });
     }
 
     throw new AuthError(

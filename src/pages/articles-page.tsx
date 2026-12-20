@@ -15,6 +15,7 @@ import { useCategories } from "@/features/articles/hooks/use-categories";
 import { usePosts } from "@/features/articles/hooks/use-posts";
 import { useAuth } from "@/features/auth/context/auth-context";
 import { canManagePosts } from "@/features/auth/utils/authorization";
+import { getErrorMessage } from "@/services/http";
 
 const PAGE_SIZE = 6;
 
@@ -29,7 +30,7 @@ export function ArticlesPage() {
   const categoriesQuery = useCategories();
   const categories = categoriesQuery.data ?? [];
 
-  const { data, isPending, isError, isFetching, refetch } = usePosts({
+  const { data, isPending, isError, error, isFetching, refetch } = usePosts({
     page,
     size: PAGE_SIZE,
     tag: appliedTag || undefined,
@@ -129,7 +130,10 @@ export function ArticlesPage() {
 
           {categoriesQuery.isError ? (
             <p role="alert" className="text-xs text-destructive">
-              Não foi possível carregar as categorias.{" "}
+              {getErrorMessage(
+                categoriesQuery.error,
+                "Não foi possível carregar as categorias.",
+              )}{" "}
               <button
                 type="button"
                 onClick={() => void categoriesQuery.refetch()}
@@ -179,7 +183,10 @@ export function ArticlesPage() {
         </div>
       ) : isError ? (
         <PostsError
-          message="Não foi possível carregar as postagens."
+          message={getErrorMessage(
+            error,
+            "Não foi possível carregar as postagens.",
+          )}
           onRetry={() => void refetch()}
         />
       ) : posts.length === 0 ? (

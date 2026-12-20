@@ -11,11 +11,14 @@ import {
   type RegisterFormData,
 } from "@/features/auth/schemas/register-schema";
 import { authService } from "@/features/auth/services/auth-service";
+import { useRateLimitCooldown } from "@/hooks/use-rate-limit-cooldown";
 
 export function RegisterForm() {
   const navigate = useNavigate();
   const { login } = useAuth();
   const [formError, setFormError] = useState<string | null>(null);
+  const { isCoolingDown, remainingSeconds, startCooldown } =
+    useRateLimitCooldown();
 
   const {
     register,
@@ -32,6 +35,10 @@ export function RegisterForm() {
   });
 
   async function handleRegister(values: RegisterFormData) {
+    if (isCoolingDown) {
+      return;
+    }
+
     setFormError(null);
 
     try {
@@ -43,6 +50,7 @@ export function RegisterForm() {
       await login({ email: values.email, password: values.password });
       navigate("/", { replace: true });
     } catch (error) {
+      startCooldown(error);
       setFormError(
         error instanceof Error
           ? error.message
@@ -209,10 +217,14 @@ export function RegisterForm() {
 
       <Button
         type="submit"
-        disabled={isSubmitting}
+        disabled={isSubmitting || isCoolingDown}
         className="h-10 w-full rounded-md text-sm"
       >
-        {isSubmitting ? "Criando conta..." : "Criar conta"}
+        {isSubmitting
+          ? "Criando conta..."
+          : isCoolingDown
+            ? `Aguarde ${remainingSeconds}s`
+            : "Criar conta"}
       </Button>
     </form>
   );

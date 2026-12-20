@@ -23,10 +23,8 @@ import {
   createPostSchema,
   type CreatePostFormData,
 } from "@/features/articles/schemas/create-post-schema";
-
-function resolveErrorMessage(error: unknown, fallback: string): string {
-  return error instanceof Error && error.message ? error.message : fallback;
-}
+import { useRateLimitCooldown } from "@/hooks/use-rate-limit-cooldown";
+import { getErrorMessage } from "@/services/http";
 
 export function CreatePostDialog() {
   const [open, setOpen] = useState(false);
@@ -34,6 +32,8 @@ export function CreatePostDialog() {
   const [categoryError, setCategoryError] = useState<string | null>(null);
   const [showNewCategory, setShowNewCategory] = useState(false);
   const [newCategoryName, setNewCategoryName] = useState("");
+  const { isCoolingDown, remainingSeconds, startCooldown } =
+    useRateLimitCooldown();
 
   const categoriesQuery = useCategories({ enabled: open });
   const createCategoryMutation = useCreateCategory();
@@ -66,6 +66,10 @@ export function CreatePostDialog() {
   }
 
   async function handleCreateCategory() {
+    if (isCoolingDown) {
+      return;
+    }
+
     const name = newCategoryName.trim();
 
     if (!name) {
@@ -82,13 +86,18 @@ export function CreatePostDialog() {
       setNewCategoryName("");
       setShowNewCategory(false);
     } catch (error) {
+      startCooldown(error);
       setCategoryError(
-        resolveErrorMessage(error, "Não foi possível criar a categoria."),
+        getErrorMessage(error, "Não foi possível criar a categoria."),
       );
     }
   }
 
   async function handleCreatePost(values: CreatePostFormData) {
+    if (isCoolingDown) {
+      return;
+    }
+
     setFormError(null);
 
     try {
@@ -96,8 +105,9 @@ export function CreatePostDialog() {
       reset();
       setOpen(false);
     } catch (error) {
+      startCooldown(error);
       setFormError(
-        resolveErrorMessage(error, "Não foi possível publicar a postagem."),
+        getErrorMessage(error, "Não foi possível publicar a postagem."),
       );
     }
   }
@@ -201,7 +211,10 @@ export function CreatePostDialog() {
 
             {categoriesQuery.isError ? (
               <p role="alert" className="text-xs text-destructive">
-                Não foi possível carregar as categorias.{" "}
+                {getErrorMessage(
+                  categoriesQuery.error,
+                  "Não foi possível carregar as categorias.",
+                )}{" "}
                 <button
                   type="button"
                   onClick={() => void categoriesQuery.refetch()}
@@ -249,10 +262,15 @@ export function CreatePostDialog() {
                     onClick={() => void handleCreateCategory()}
                     disabled={
                       createCategoryMutation.isPending ||
+                      isCoolingDown ||
                       !newCategoryName.trim()
                     }
                   >
-                    {createCategoryMutation.isPending ? "Criando..." : "Criar"}
+                    {createCategoryMutation.isPending
+                      ? "Criando..."
+                      : isCoolingDown
+                        ? `Aguarde ${remainingSeconds}s`
+                        : "Criar"}
                   </Button>
                 </div>
 
@@ -316,8 +334,15 @@ export function CreatePostDialog() {
               Cancelar
             </DialogClose>
 
-            <Button type="submit" disabled={isSaving}>
-              {isSaving ? "Publicando..." : "Postar"}
+            <Button
+              type="submit"
+              disabled={isSaving || isCoolingDown}
+            >
+              {isSaving
+                ? "Publicando..."
+                : isCoolingDown
+                  ? `Aguarde ${remainingSeconds}s`
+                  : "Postar"}
             </Button>
           </DialogFooter>
         </form>

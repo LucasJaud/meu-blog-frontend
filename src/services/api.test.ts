@@ -57,10 +57,9 @@ afterEach(() => {
 });
 
 describe("api", () => {
-  it("envia JSON, credenciais, CSRF e token de acesso", async () => {
+  it("envia JSON, credenciais e CSRF em mutação anônima", async () => {
     fetchMock.mockResolvedValueOnce(csrfResponse());
     fetchMock.mockResolvedValueOnce(jsonResponse({ id: "1" }));
-    setAccessToken("access-token");
 
     const result = await api.post<{ id: string }>("/articles", {
       title: "Artigo",
@@ -84,9 +83,65 @@ describe("api", () => {
     expect(init?.method).toBe("POST");
     expect(init?.credentials).toBe("include");
     expect(init?.body).toBe(JSON.stringify({ title: "Artigo" }));
-    expect(headers.get("Authorization")).toBe("Bearer access-token");
+    expect(headers.has("Authorization")).toBe(false);
     expect(headers.get("Content-Type")).toBe("application/json");
     expect(headers.get("X-XSRF-TOKEN")).toBe("csrf-token");
+  });
+
+  it("não busca CSRF em mutação autenticada por Bearer", async () => {
+    fetchMock.mockResolvedValueOnce(jsonResponse({ id: "1" }));
+    setAccessToken("access-token");
+
+    const result = await api.post<{ id: string }>("/articles", {
+      title: "Artigo",
+    });
+
+    expect(result).toEqual({ id: "1" });
+    expect(fetchMock).toHaveBeenCalledOnce();
+
+    const [url, init] = fetchMock.mock.calls[0];
+    const headers = new Headers(init?.headers);
+
+    expect(url).toMatch(/\/articles$/);
+    expect(headers.get("Authorization")).toBe("Bearer access-token");
+    expect(headers.has("X-XSRF-TOKEN")).toBe(false);
+  });
+
+  it("lê o Retry-After e traduz 429 para mensagem amigável", async () => {
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse(
+        { message: "Limite de requisições excedido!" },
+        { status: 429, headers: { "Retry-After": "42" } },
+      ),
+    );
+
+    const error = await api.get("/articles").catch((reason: unknown) => reason);
+
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toMatchObject({
+      status: 429,
+      retryAfterSeconds: 42,
+      message: "Muitas requisições. Aguarde 42 segundos e tente novamente.",
+    });
+  });
+
+  it("usa mensagem padrão em 429 sem Retry-After", async () => {
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse(
+        { message: "Limite de requisições excedido!" },
+        { status: 429 },
+      ),
+    );
+
+    const error = await api.get("/articles").catch((reason: unknown) => reason);
+
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toMatchObject({
+      status: 429,
+      retryAfterSeconds: null,
+      message:
+        "Muitas requisições no momento. Aguarde alguns instantes e tente novamente.",
+    });
   });
 
   it("não envia Authorization quando não há token", async () => {

@@ -7,6 +7,7 @@ import {
 
 import { AuthProvider } from "@/features/auth/context/auth-provider";
 
+import { shouldRetryQuery } from "./query-retry";
 import { ThemeProvider } from "./theme-provider";
 
 interface AppProvidersProps {
@@ -20,7 +21,7 @@ export function AppProviders({ children }: AppProvidersProps) {
         defaultOptions: {
           queries: {
             staleTime: 60 * 1000,
-            retry: 1,
+            retry: shouldRetryQuery,
             refetchOnWindowFocus: true,
           },
         },

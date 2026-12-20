@@ -15,12 +15,15 @@ import {
 } from "@/features/auth/schemas/login-schema";
 import { getGoogleLoginUrl } from "@/features/auth/services/google-auth";
 import { MOCK_PASSWORD } from "@/features/auth/services/mock-auth";
+import { useRateLimitCooldown } from "@/hooks/use-rate-limit-cooldown";
 
 export function LoginForm() {
   const navigate = useNavigate();
   const { login, isMockEnabled } = useAuth();
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const { isCoolingDown, remainingSeconds, startCooldown } =
+    useRateLimitCooldown();
 
   const {
     register,
@@ -36,12 +39,17 @@ export function LoginForm() {
   });
 
   async function handleLogin(credentials: LoginFormData) {
+    if (isCoolingDown) {
+      return;
+    }
+
     setFormError(null);
 
     try {
       await login(credentials);
       navigate("/", { replace: true });
     } catch (error) {
+      startCooldown(error);
       setFormError(
         error instanceof Error
           ? error.message
@@ -193,10 +201,14 @@ export function LoginForm() {
 
       <Button
         type="submit"
-        disabled={isSubmitting}
+        disabled={isSubmitting || isCoolingDown}
         className="h-10 w-full rounded-md text-sm"
       >
-        {isSubmitting ? "Entrando..." : "Entrar"}
+        {isSubmitting
+          ? "Entrando..."
+          : isCoolingDown
+            ? `Aguarde ${remainingSeconds}s`
+            : "Entrar"}
       </Button>
 
       {isMockEnabled ? (
