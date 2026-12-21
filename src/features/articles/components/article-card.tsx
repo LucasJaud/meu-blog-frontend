@@ -35,6 +35,12 @@ export function ArticleCard({ post, featured = false }: ArticleCardProps) {
         <span className="rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 font-mono text-[0.65rem] tracking-wide text-primary uppercase">
           {post.category.name}
         </span>
+
+        {post.draft ? (
+          <span className="rounded-full border border-warning/40 bg-warning/10 px-2.5 py-0.5 font-mono text-[0.65rem] tracking-wide text-warning uppercase">
+            Rascunho
+          </span>
+        ) : null}
       </div>
 
       <h3

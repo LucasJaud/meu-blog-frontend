@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { AuthUser } from "@/features/auth/types/auth";
 
-import { canManagePosts } from "./authorization";
+import { canManagePosts, canViewDrafts } from "./authorization";
 
 const baseUser: AuthUser = {
   id: "user-1",
@@ -26,5 +26,14 @@ describe("canManagePosts", () => {
 
   it("bloqueia usuário não autenticado", () => {
     expect(canManagePosts(null)).toBe(false);
+  });
+});
+
+describe("canViewDrafts", () => {
+  it("autoriza apenas o owner", () => {
+    expect(canViewDrafts(baseUser)).toBe(true);
+    expect(canViewDrafts({ ...baseUser, role: "admin" })).toBe(false);
+    expect(canViewDrafts({ ...baseUser, role: "visitor" })).toBe(false);
+    expect(canViewDrafts(null)).toBe(false);
   });
 });

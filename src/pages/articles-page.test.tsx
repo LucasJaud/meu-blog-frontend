@@ -50,6 +50,7 @@ beforeEach(() => {
         category: { id: 1, name: "java" },
         createdAt: "2026-12-17T12:00:00Z",
         updatedAt: "2026-12-17T12:00:00Z",
+        draft: false,
       },
     ],
     totalElements: 1,
@@ -156,19 +157,19 @@ describe("ArticlesPage", () => {
   it("exibe as categorias da API no filtro em formato de dropdown", async () => {
     renderPage(null);
 
-    const select = screen.getByLabelText("Categoria");
+    const select = screen.getByLabelText("Categoria:");
 
     expect(select.tagName).toBe("SELECT");
     expect(await screen.findByRole("option", { name: "java" })).toBeTruthy();
     expect(screen.getByRole("option", { name: "arquitetura" })).toBeTruthy();
-    expect(screen.getByRole("option", { name: "Todas as categorias" })).toBeTruthy();
+    expect(screen.getByRole("option", { name: "Todas" })).toBeTruthy();
   });
 
   it("envia a categoria selecionada como filtro da listagem", async () => {
     const user = userEvent.setup();
     renderPage(null);
 
-    const select = screen.getByLabelText("Categoria");
+    const select = screen.getByLabelText("Categoria:");
     await screen.findByRole("option", { name: "java" });
     await user.selectOptions(select, "java");
     await user.click(screen.getByRole("button", { name: /filtrar/i }));
@@ -182,7 +183,7 @@ describe("ArticlesPage", () => {
     const user = userEvent.setup();
     renderPage(null);
 
-    const select = screen.getByLabelText("Categoria");
+    const select = screen.getByLabelText("Categoria:");
     await screen.findByRole("option", { name: "java" });
     await user.selectOptions(select, "java");
     await user.click(screen.getByRole("button", { name: /filtrar/i }));
@@ -190,6 +191,87 @@ describe("ArticlesPage", () => {
 
     expect(listPostsMock).toHaveBeenLastCalledWith(
       expect.objectContaining({ page: 0, category: undefined }),
+    );
+  });
+
+  it("exibe o filtro de tipo de postagem apenas para o owner", async () => {
+    renderPage(owner);
+
+    expect(screen.getByRole("group", { name: "Tipo:" })).toBeTruthy();
+
+    expect(await screen.findByText("Postagem de teste")).toBeTruthy();
+  });
+
+  it("não exibe o filtro de tipo de postagem para admin, visitante ou visitante anônimo", async () => {
+    const { unmount } = renderPage({ ...owner, role: "admin" });
+    expect(screen.queryByRole("group", { name: "Tipo:" })).toBeNull();
+    unmount();
+
+    const visitorRender = renderPage({ ...owner, role: "visitor" });
+    expect(screen.queryByRole("group", { name: "Tipo:" })).toBeNull();
+    visitorRender.unmount();
+
+    renderPage(null);
+    expect(screen.queryByRole("group", { name: "Tipo:" })).toBeNull();
+  });
+
+  it("filtra rascunhos, todas e publicadas ao trocar o tipo", async () => {
+    const user = userEvent.setup();
+    renderPage(owner);
+
+    const draftsButton = screen.getByRole("button", { name: "Rascunhos" });
+    const allButton = screen.getByRole("button", { name: "Todas" });
+    const publishedButton = screen.getByRole("button", { name: "Publicadas" });
+
+    expect(publishedButton.getAttribute("aria-pressed")).toBe("true");
+
+    await user.click(draftsButton);
+
+    expect(draftsButton.getAttribute("aria-pressed")).toBe("true");
+    expect(publishedButton.getAttribute("aria-pressed")).toBe("false");
+    expect(listPostsMock).toHaveBeenLastCalledWith(
+      expect.objectContaining({ page: 0, postType: "DRAFT" }),
+    );
+
+    await user.click(allButton);
+
+    expect(allButton.getAttribute("aria-pressed")).toBe("true");
+    expect(listPostsMock).toHaveBeenLastCalledWith(
+      expect.objectContaining({ page: 0, postType: "ALL" }),
+    );
+
+    await user.click(publishedButton);
+
+    expect(publishedButton.getAttribute("aria-pressed")).toBe("true");
+    expect(listPostsMock).toHaveBeenLastCalledWith(
+      expect.objectContaining({ page: 0, postType: "NORMAL" }),
+    );
+  });
+
+  it("limpa o filtro de tipo de postagem ao clicar em limpar", async () => {
+    const user = userEvent.setup();
+    renderPage(owner);
+
+    await user.click(screen.getByRole("button", { name: "Todas" }));
+
+    expect(listPostsMock).toHaveBeenLastCalledWith(
+      expect.objectContaining({ postType: "ALL" }),
+    );
+
+    await user.click(screen.getByRole("button", { name: /limpar/i }));
+
+    expect(listPostsMock).toHaveBeenLastCalledWith(
+      expect.objectContaining({ postType: "NORMAL" }),
+    );
+  });
+
+  it("não envia postType=DRAFT para o backend quando não é owner", async () => {
+    renderPage({ ...owner, role: "admin" });
+
+    expect(await screen.findByText("Postagem de teste")).toBeTruthy();
+
+    expect(listPostsMock).toHaveBeenCalledWith(
+      expect.objectContaining({ postType: "NORMAL" }),
     );
   });
 });

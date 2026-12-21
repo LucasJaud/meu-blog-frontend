@@ -82,9 +82,17 @@ export function ArticlePage() {
   return (
     <article className="mx-auto max-w-3xl">
       <header>
-        <p className="font-mono text-xs text-primary">
-          {`// ${post.category.name}`}
-        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="font-mono text-xs text-primary">
+            {`// ${post.category.name}`}
+          </p>
+
+          {post.draft ? (
+            <span className="rounded-full border border-warning/40 bg-warning/10 px-2.5 py-0.5 font-mono text-[0.65rem] tracking-wide text-warning uppercase">
+              Rascunho
+            </span>
+          ) : null}
+        </div>
 
         <h1 className="mt-3 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
           {post.title}

@@ -15,7 +15,18 @@ O front consome as rotas já expostas pelo `blog-api`:
 
 ### Listagem
 
-`GET /api/v1/posts` recebe `page` (base 0), `size`, `sort=createdAt,desc`, `tag` e `category`.
+`GET /api/v1/posts` recebe `page` (base 0), `size`, `sort=createdAt,desc`, `tag`,
+`category` e `postType`. O front envia `postType` explicitamente em todas as consultas:
+`NORMAL` (padrão), `DRAFT` ou `ALL` conforme o controle segmentado “Tipo” exibido para
+o `OWNER`. Usuários sem o controle enviam sempre `NORMAL`.
+
+| `postType` | Resultado | Permissão no back-end |
+|---|---|---|
+| `NORMAL` (padrão) | Apenas publicados | pública |
+| `DRAFT` | Apenas rascunhos | `OWNER` ou `ADMIN` |
+| `ALL` | Publicados e rascunhos | `OWNER` ou `ADMIN` |
+
+Sem permissão, o back-end ignora `postType` e retorna apenas publicados.
 A resposta é uma `Page` do Spring (`content`, `totalElements`, `totalPages`, `number`,
 `size`, `first`, `last`). Paginação e filtros são **server-side**, com uma query do
 TanStack Query por combinação de filtros.
@@ -30,7 +41,8 @@ TanStack Query por combinação de filtros.
   "content": "Conteúdo com #hashtags",
   "category": { "id": 1, "name": "java" },
   "createdAt": "2026-12-17T12:00:00Z",
-  "updatedAt": "2026-12-17T12:00:00Z"
+  "updatedAt": "2026-12-17T12:00:00Z",
+  "draft": false
 }
 ```
 
@@ -45,16 +57,19 @@ O back-end gera `slug` único a partir do título na criação. O front:
 
 ### Detalhe
 
-`GET /api/v1/posts/{slug}` retorna `PostDTO` ou `404`. O front trata `404` como
-“Postagem não encontrada”.
+`GET /api/v1/posts/{slug}` retorna `PostDTO`, `404` ou `403`. O front trata `404` como
+“Postagem não encontrada”; `403` (rascunho acessado sem permissão) exibe a mensagem
+de erro retornada pela API.
 
 ### Criação de postagem
 
 ```json
 POST /api/v1/posts
-{ "title": "...", "content": "...", "category": "java" }
+{ "title": "...", "content": "...", "category": "java", "draft": false }
 ```
 
+`draft` é opcional (ausente/`null` cria como publicado). O formulário atual do front
+não expõe a opção de criar rascunho; ele envia apenas título, conteúdo e categoria.
 A categoria precisa existir previamente. O front normaliza o nome criado para minúsculas
 na criação inline. Tags são extraídas pelo back-end a partir de `#hashtags` no conteúdo
 e usadas apenas para filtrar postagens; o front não as extrai nem exibe.
@@ -63,6 +78,15 @@ e usadas apenas para filtrar postagens; o front não as extrai nem exibe.
 
 - Botões de criar postagem e gerenciar categorias aparecem para `OWNER` e `ADMIN`
   (`canManagePosts`).
+- O filtro de tipo de postagem é um controle segmentado com três opções — “Publicadas”
+  (`NORMAL`), “Rascunhos” (`DRAFT`) e “Todas” (`ALL`) — exibido apenas para o `OWNER`
+  (`canViewDrafts`), com estado inicial `NORMAL`. A troca é aplicada imediatamente e
+  clicar em “Limpar” volta para `NORMAL`. Cards e detalhe de rascunhos exibem o selo
+  “Rascunho”.
+- A autorização definitiva sobre rascunhos é do back-end; o front apenas oculta o
+  controle para não-owners. O back-end atualmente permite `OWNER` e `ADMIN`, mas a
+  regra de interface definida para o produto mantém o botão exclusivo do `OWNER`;
+  liberar para `ADMIN` exige apenas ajustar `canViewDrafts`.
 - O filtro de categoria usa um dropdown alimentado por `GET /api/v1/category`;
   o filtro de tag permanece como campo de texto.
 - A home usa as 4 postagens mais recentes: a primeira como destaque e as 3 seguintes

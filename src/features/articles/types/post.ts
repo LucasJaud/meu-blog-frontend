@@ -11,6 +11,7 @@ export interface Post {
   category: Category;
   createdAt: string;
   updatedAt: string;
+  draft: boolean;
 }
 
 export interface Page<T> {
@@ -23,11 +24,14 @@ export interface Page<T> {
   last: boolean;
 }
 
+export type PostType = "NORMAL" | "DRAFT" | "ALL";
+
 export interface PostFilters {
   page: number;
   size: number;
   tag?: string;
   category?: string;
+  postType?: PostType;
 }
 
 export interface CreatePostInput {

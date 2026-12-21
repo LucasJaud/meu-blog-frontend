@@ -7,14 +7,19 @@ import { ArticleCard } from "@/features/articles/components/article-card";
 import { ArticleCardSkeleton } from "@/features/articles/components/article-card-skeleton";
 import { CreatePostDialog } from "@/features/articles/components/create-post-dialog";
 import { ManageCategoriesDialog } from "@/features/articles/components/manage-categories-dialog";
+import { PostTypeFilter } from "@/features/articles/components/post-type-filter";
 import {
   PostsEmpty,
   PostsError,
 } from "@/features/articles/components/posts-feedback";
 import { useCategories } from "@/features/articles/hooks/use-categories";
 import { usePosts } from "@/features/articles/hooks/use-posts";
+import type { PostType } from "@/features/articles/types/post";
 import { useAuth } from "@/features/auth/context/auth-context";
-import { canManagePosts } from "@/features/auth/utils/authorization";
+import {
+  canManagePosts,
+  canViewDrafts,
+} from "@/features/auth/utils/authorization";
 import { getErrorMessage } from "@/services/http";
 
 const PAGE_SIZE = 6;
@@ -26,21 +31,29 @@ export function ArticlesPage() {
   const [categoryInput, setCategoryInput] = useState("");
   const [appliedTag, setAppliedTag] = useState("");
   const [appliedCategory, setAppliedCategory] = useState("");
+  const [postType, setPostType] = useState<PostType>("NORMAL");
 
   const categoriesQuery = useCategories();
   const categories = categoriesQuery.data ?? [];
+
+  const canFilterDrafts = canViewDrafts(user);
+  const postTypeFilter: PostType = canFilterDrafts ? postType : "NORMAL";
+  const isDraftFilter = postTypeFilter === "DRAFT";
 
   const { data, isPending, isError, error, isFetching, refetch } = usePosts({
     page,
     size: PAGE_SIZE,
     tag: appliedTag || undefined,
     category: appliedCategory || undefined,
+    postType: postTypeFilter,
   });
 
   const posts = data?.content ?? [];
   const totalPages = data?.totalPages ?? 0;
   const currentPage = data?.number ?? page;
-  const hasFilters = appliedTag !== "" || appliedCategory !== "";
+  const hasFilters =
+    appliedTag !== "" || appliedCategory !== "" || postTypeFilter !== "NORMAL";
+  const canClear = hasFilters || tagInput !== "" || categoryInput !== "";
   const canManage = canManagePosts(user);
 
   function handleFilterSubmit(event: FormEvent<HTMLFormElement>) {
@@ -55,6 +68,12 @@ export function ArticlesPage() {
     setCategoryInput("");
     setAppliedTag("");
     setAppliedCategory("");
+    setPostType("NORMAL");
+    setPage(0);
+  }
+
+  function handlePostTypeChange(nextPostType: PostType) {
+    setPostType(nextPostType);
     setPage(0);
   }
 
@@ -78,16 +97,16 @@ export function ArticlesPage() {
       </header>
 
       <form
-        className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4 sm:flex-row sm:items-end"
+        className="mx-auto flex w-full max-w-5xl flex-col gap-4 rounded-lg border border-border bg-card p-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-5"
         onSubmit={handleFilterSubmit}
         aria-label="Filtrar postagens"
       >
-        <div className="space-y-1.5 sm:flex-1">
+        <div className="flex items-center gap-2.5 sm:min-w-40 sm:flex-1">
           <label
             htmlFor="filter-tag"
-            className="text-xs font-medium text-foreground"
+            className="flex h-8 shrink-0 items-center text-xs font-medium text-foreground"
           >
-            Tag
+            Tag:
           </label>
 
           <Input
@@ -96,82 +115,104 @@ export function ArticlesPage() {
             value={tagInput}
             onChange={(event) => setTagInput(event.target.value)}
             placeholder="ex.: java"
-            className="h-9 rounded-md text-sm"
+            className="h-8 min-w-0 flex-1 rounded-md text-sm"
           />
         </div>
 
-        <div className="space-y-1.5 sm:flex-1">
+        <div className="flex items-start gap-2.5 sm:min-w-40 sm:flex-1">
           <label
             htmlFor="filter-category"
-            className="text-xs font-medium text-foreground"
+            className="flex h-8 shrink-0 items-center text-xs font-medium text-foreground"
           >
-            Categoria
+            Categoria:
           </label>
 
-          <select
-            id="filter-category"
-            value={categoryInput}
-            onChange={(event) => setCategoryInput(event.target.value)}
-            disabled={categoriesQuery.isPending}
-            className="h-9 w-full min-w-0 rounded-md border border-input bg-transparent px-2.5 py-1 text-sm transition-colors outline-none focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <option value="">
-              {categoriesQuery.isPending
-                ? "Carregando categorias..."
-                : "Todas as categorias"}
-            </option>
-
-            {categories.map((category) => (
-              <option key={category.id} value={category.name}>
-                {category.name}
+          <div className="min-w-0 flex-1 space-y-1">
+            <select
+              id="filter-category"
+              value={categoryInput}
+              onChange={(event) => setCategoryInput(event.target.value)}
+              disabled={categoriesQuery.isPending}
+              className="h-8 w-full min-w-0 rounded-md border border-input bg-transparent px-2.5 py-1 text-sm transition-colors outline-none focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <option value="">
+                {categoriesQuery.isPending ? "Carregando..." : "Todas"}
               </option>
-            ))}
-          </select>
 
-          {categoriesQuery.isError ? (
-            <p role="alert" className="text-xs text-destructive">
-              {getErrorMessage(
-                categoriesQuery.error,
-                "Não foi possível carregar as categorias.",
-              )}{" "}
-              <button
-                type="button"
-                onClick={() => void categoriesQuery.refetch()}
-                className="underline underline-offset-2"
-              >
-                Tentar novamente
-              </button>
-            </p>
-          ) : null}
+              {categories.map((category) => (
+                <option key={category.id} value={category.name}>
+                  {category.name}
+                </option>
+              ))}
+            </select>
+
+            {categoriesQuery.isError ? (
+              <p role="alert" className="text-xs text-destructive">
+                {getErrorMessage(
+                  categoriesQuery.error,
+                  "Não foi possível carregar as categorias.",
+                )}{" "}
+                <button
+                  type="button"
+                  onClick={() => void categoriesQuery.refetch()}
+                  className="underline underline-offset-2"
+                >
+                  Tentar novamente
+                </button>
+              </p>
+            ) : null}
+          </div>
         </div>
 
-        <div className="flex gap-2">
+        {canFilterDrafts ? (
+          <div className="flex items-center gap-2.5 sm:shrink-0">
+            <span
+              id="filter-type-label"
+              className="flex h-8 shrink-0 items-center text-xs font-medium text-foreground"
+            >
+              Tipo:
+            </span>
+
+            <PostTypeFilter
+              value={postTypeFilter}
+              labelledBy="filter-type-label"
+              onChange={handlePostTypeChange}
+            />
+          </div>
+        ) : null}
+
+        <div className="flex items-center gap-3 sm:shrink-0">
           <Button
             type="submit"
-            className="h-9 gap-1.5 rounded-md px-4 text-sm"
+            className="h-8 w-24 gap-1.5 rounded-md px-3 text-xs"
           >
             <Search size={14} aria-hidden="true" />
             Filtrar
           </Button>
 
-          {hasFilters || tagInput || categoryInput ? (
-            <Button
-              type="button"
-              variant="outline"
-              className="h-9 gap-1.5 rounded-md px-4 text-sm"
-              onClick={handleClearFilters}
-            >
-              <X size={14} aria-hidden="true" />
-              Limpar
-            </Button>
-          ) : null}
+          <Button
+            type="button"
+            variant="outline"
+            disabled={!canClear}
+            className="h-8 w-24 gap-1.5 rounded-md px-3 text-xs text-foreground disabled:opacity-100"
+            onClick={handleClearFilters}
+          >
+            <X size={14} aria-hidden="true" />
+            Limpar
+          </Button>
         </div>
       </form>
 
       {data ? (
         <p className="text-xs text-muted-foreground" role="status">
           {data.totalElements}{" "}
-          {data.totalElements === 1 ? "postagem encontrada" : "postagens encontradas"}
+          {isDraftFilter
+            ? data.totalElements === 1
+              ? "rascunho encontrado"
+              : "rascunhos encontrados"
+            : data.totalElements === 1
+              ? "postagem encontrada"
+              : "postagens encontradas"}
         </p>
       ) : null}
 
@@ -192,14 +233,18 @@ export function ArticlesPage() {
       ) : posts.length === 0 ? (
         <PostsEmpty
           title={
-            hasFilters
-              ? "Nenhuma postagem encontrada com esses filtros."
-              : "Nenhuma postagem publicada ainda."
+            isDraftFilter
+              ? "Nenhum rascunho encontrado."
+              : hasFilters
+                ? "Nenhuma postagem encontrada com esses filtros."
+                : "Nenhuma postagem publicada ainda."
           }
           description={
-            hasFilters
-              ? "Tente ajustar ou limpar os filtros."
-              : "Assim que uma nova postagem for publicada, ela aparecerá aqui."
+            isDraftFilter
+              ? "Desative o filtro de rascunhos para voltar às postagens publicadas."
+              : hasFilters
+                ? "Tente ajustar ou limpar os filtros."
+                : "Assim que uma nova postagem for publicada, ela aparecerá aqui."
           }
         />
       ) : (

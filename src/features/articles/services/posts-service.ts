@@ -24,6 +24,8 @@ function buildQueryString(filters: PostFilters): string {
     params.set("category", filters.category.trim());
   }
 
+  params.set("postType", filters.postType ?? "NORMAL");
+
   return params.toString();
 }
 

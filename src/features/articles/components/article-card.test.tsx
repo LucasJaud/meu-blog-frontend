@@ -16,6 +16,7 @@ const post = {
   category: { id: 1, name: "java" },
   createdAt: "2026-12-17T12:00:00Z",
   updatedAt: "2026-12-17T12:00:00Z",
+  draft: false,
 };
 
 describe("ArticleCard", () => {
@@ -41,5 +42,16 @@ describe("ArticleCard", () => {
     expect(screen.getByText("java")).toBeTruthy();
     expect(screen.getByText(/1 min de leitura/i)).toBeTruthy();
     expect(screen.queryByText("spring")).toBeNull();
+    expect(screen.queryByText("Rascunho")).toBeNull();
+  });
+
+  it("exibe o selo de rascunho quando o post é um rascunho", () => {
+    render(
+      <MemoryRouter>
+        <ArticleCard post={{ ...post, draft: true }} />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByText("Rascunho")).toBeTruthy();
   });
 });

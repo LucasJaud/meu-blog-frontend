@@ -31,6 +31,7 @@ const post = {
   category: { id: 1, name: "java" },
   createdAt: "2026-12-17T12:00:00Z",
   updatedAt: "2026-12-17T12:00:00Z",
+  draft: false,
 };
 
 function renderPage(slug = "meu-post") {

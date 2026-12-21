@@ -35,6 +35,7 @@ const post = {
   category: { id: 1, name: "java" },
   createdAt: "2026-12-17T12:00:00Z",
   updatedAt: "2026-12-17T12:00:00Z",
+  draft: false,
 };
 
 function page(content: unknown[], overrides: Record<string, unknown> = {}) {
@@ -67,17 +68,37 @@ describe("listPosts", () => {
     });
 
     expect(apiMock.get).toHaveBeenCalledWith(
-      "/api/v1/posts?page=1&size=6&sort=createdAt%2Cdesc&tag=java&category=arquitetura",
+      "/api/v1/posts?page=1&size=6&sort=createdAt%2Cdesc&tag=java&category=arquitetura&postType=NORMAL",
     );
   });
 
-  it("omite filtros vazios", async () => {
+  it("omite filtros vazios e consulta apenas postagens publicadas por padrão", async () => {
     apiMock.get.mockResolvedValue(page([]));
 
     await listPosts({ page: 0, size: 6, tag: "  ", category: "" });
 
     expect(apiMock.get).toHaveBeenCalledWith(
-      "/api/v1/posts?page=0&size=6&sort=createdAt%2Cdesc",
+      "/api/v1/posts?page=0&size=6&sort=createdAt%2Cdesc&postType=NORMAL",
+    );
+  });
+
+  it("envia postType=DRAFT ao filtrar rascunhos", async () => {
+    apiMock.get.mockResolvedValue(page([]));
+
+    await listPosts({ page: 0, size: 6, postType: "DRAFT" });
+
+    expect(apiMock.get).toHaveBeenCalledWith(
+      "/api/v1/posts?page=0&size=6&sort=createdAt%2Cdesc&postType=DRAFT",
+    );
+  });
+
+  it("envia postType=ALL ao consultar publicados e rascunhos", async () => {
+    apiMock.get.mockResolvedValue(page([]));
+
+    await listPosts({ page: 0, size: 6, postType: "ALL" });
+
+    expect(apiMock.get).toHaveBeenCalledWith(
+      "/api/v1/posts?page=0&size=6&sort=createdAt%2Cdesc&postType=ALL",
     );
   });
 });
