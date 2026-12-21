@@ -274,4 +274,52 @@ describe("ArticlesPage", () => {
       expect.objectContaining({ postType: "NORMAL" }),
     );
   });
+
+  it("exibe a paginação numérica e navega ao clicar em uma página", async () => {
+    const user = userEvent.setup();
+    listPostsMock.mockResolvedValue({
+      content: [
+        {
+          id: 1,
+          slug: "postagem-de-teste",
+          title: "Postagem de teste",
+          content: "Conteúdo com #java",
+          category: { id: 1, name: "java" },
+          createdAt: "2026-12-17T12:00:00Z",
+          updatedAt: "2026-12-17T12:00:00Z",
+          draft: false,
+        },
+      ],
+      totalElements: 8,
+      totalPages: 2,
+      number: 0,
+      size: 6,
+      first: true,
+      last: false,
+    });
+
+    renderPage(null);
+
+    expect(await screen.findByText("Postagem de teste")).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: "Página 1" }).getAttribute(
+        "aria-current",
+      ),
+    ).toBe("page");
+
+    await user.click(screen.getByRole("button", { name: "Página 2" }));
+
+    expect(listPostsMock).toHaveBeenLastCalledWith(
+      expect.objectContaining({ page: 1 }),
+    );
+  });
+
+  it("exibe apenas o texto de página única quando não há mais páginas", async () => {
+    renderPage(null);
+
+    expect(await screen.findByText("Postagem de teste")).toBeTruthy();
+    expect(
+      screen.queryByRole("navigation", { name: "Paginação das postagens" }),
+    ).toBeNull();
+  });
 });

@@ -1,8 +1,4 @@
-import {
-  ArrowUpRight,
-  CalendarDays,
-  Clock,
-} from "lucide-react";
+import { ArrowUpRight, CalendarDays } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { cn } from "@/lib/utils";
@@ -10,7 +6,6 @@ import { cn } from "@/lib/utils";
 import type { Post } from "@/features/articles/types/post";
 import {
   deriveExcerpt,
-  estimateReadingTime,
   formatPublishedAt,
 } from "@/features/articles/utils/article-format";
 
@@ -20,14 +15,13 @@ interface ArticleCardProps {
 }
 
 export function ArticleCard({ post, featured = false }: ArticleCardProps) {
-  const excerpt = deriveExcerpt(post.content);
-  const readingTime = estimateReadingTime(post.content);
+  const excerpt = deriveExcerpt(post.content, featured ? 240 : 220);
 
   return (
     <Link
       to={`/postagens/${post.slug}`}
       className={cn(
-        "group flex flex-col rounded-lg border border-border bg-card p-5 shadow-sm transition-colors hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "group flex flex-col rounded-lg border border-border bg-card p-6 shadow-sm transition-colors hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         featured && "border-primary/30 p-6 sm:p-8",
       )}
     >
@@ -46,7 +40,7 @@ export function ArticleCard({ post, featured = false }: ArticleCardProps) {
       <h3
         className={cn(
           "mt-4 font-semibold tracking-tight text-foreground transition-colors group-hover:text-primary",
-          featured ? "text-2xl sm:text-3xl" : "text-lg",
+          featured ? "text-2xl sm:text-3xl" : "text-xl",
         )}
       >
         {post.title}
@@ -54,23 +48,18 @@ export function ArticleCard({ post, featured = false }: ArticleCardProps) {
 
       <p
         className={cn(
-          "mt-2 text-sm leading-relaxed text-muted-foreground",
-          featured && "max-w-2xl sm:text-base",
+          "mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base",
+          featured && "mt-2 max-w-2xl sm:text-base",
         )}
       >
         {excerpt || "Sem resumo disponível."}
       </p>
 
-      <div className="mt-auto flex flex-wrap items-center justify-between gap-4 pt-6">
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-4 pt-8">
         <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
           <span className="inline-flex items-center gap-1.5">
             <CalendarDays size={14} aria-hidden="true" />
             {formatPublishedAt(post.createdAt)}
-          </span>
-
-          <span className="inline-flex items-center gap-1.5">
-            <Clock size={14} aria-hidden="true" />
-            {readingTime} min de leitura
           </span>
         </div>
 

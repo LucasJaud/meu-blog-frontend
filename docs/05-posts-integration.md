@@ -49,7 +49,7 @@ TanStack Query por combinação de filtros.
 O back-end gera `slug` único a partir do título na criação. O front:
 
 - usa `slug` na rota `/postagens/:slug` e no detalhe;
-- deriva resumo e tempo estimado de leitura a partir de `content`;
+- deriva resumo a partir de `content`;
 - não extrai nem exibe tags: elas ficam apenas no `content` e são usadas pelo
   back-end para o filtro `tag`;
 - exibe o conteúdo com `react-markdown` + `remark-gfm`;

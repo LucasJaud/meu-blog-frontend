@@ -32,7 +32,7 @@ describe("ArticleCard", () => {
     );
   });
 
-  it("exibe categoria e tempo de leitura", () => {
+  it("exibe a categoria", () => {
     render(
       <MemoryRouter>
         <ArticleCard post={post} />
@@ -40,7 +40,7 @@ describe("ArticleCard", () => {
     );
 
     expect(screen.getByText("java")).toBeTruthy();
-    expect(screen.getByText(/1 min de leitura/i)).toBeTruthy();
+    expect(screen.queryByText(/min de leitura/i)).toBeNull();
     expect(screen.queryByText("spring")).toBeNull();
     expect(screen.queryByText("Rascunho")).toBeNull();
   });

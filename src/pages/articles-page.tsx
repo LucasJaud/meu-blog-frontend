@@ -8,6 +8,7 @@ import { ArticleCardSkeleton } from "@/features/articles/components/article-card
 import { CreatePostDialog } from "@/features/articles/components/create-post-dialog";
 import { ManageCategoriesDialog } from "@/features/articles/components/manage-categories-dialog";
 import { PostTypeFilter } from "@/features/articles/components/post-type-filter";
+import { PostsPagination } from "@/features/articles/components/posts-pagination";
 import {
   PostsEmpty,
   PostsError,
@@ -217,7 +218,8 @@ export function ArticlesPage() {
       ) : null}
 
       {isPending ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-6 sm:grid-cols-2">
+          <ArticleCardSkeleton />
           <ArticleCardSkeleton />
           <ArticleCardSkeleton />
           <ArticleCardSkeleton />
@@ -252,8 +254,8 @@ export function ArticlesPage() {
           aria-busy={isFetching}
           className={
             isFetching
-              ? "grid gap-4 opacity-70 transition-opacity sm:grid-cols-2 lg:grid-cols-3"
-              : "grid gap-4 transition-opacity sm:grid-cols-2 lg:grid-cols-3"
+              ? "grid gap-6 opacity-70 transition-opacity sm:grid-cols-2"
+              : "grid gap-6 transition-opacity sm:grid-cols-2"
           }
         >
           {posts.map((post) => (
@@ -263,36 +265,12 @@ export function ArticlesPage() {
       )}
 
       {totalPages > 1 ? (
-        <nav
-          aria-label="Paginação das postagens"
-          className="flex flex-wrap items-center justify-between gap-4"
-        >
-          <p className="text-xs text-muted-foreground">
-            Página {currentPage + 1} de {totalPages}
-          </p>
-
-          <div className="flex gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={currentPage <= 0 || isFetching}
-              onClick={() => setPage((current) => Math.max(0, current - 1))}
-            >
-              Anterior
-            </Button>
-
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={currentPage + 1 >= totalPages || isFetching}
-              onClick={() => setPage((current) => current + 1)}
-            >
-              Próxima
-            </Button>
-          </div>
-        </nav>
+        <PostsPagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          isFetching={isFetching}
+          onPageChange={setPage}
+        />
       ) : null}
     </div>
   );

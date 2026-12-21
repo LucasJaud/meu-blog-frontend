@@ -1,4 +1,3 @@
-const WORDS_PER_MINUTE = 200;
 const DEFAULT_EXCERPT_LENGTH = 160;
 
 export function deriveExcerpt(
@@ -19,12 +18,6 @@ export function deriveExcerpt(
   }
 
   return `${plainText.slice(0, maxLength).trimEnd()}…`;
-}
-
-export function estimateReadingTime(content: string): number {
-  const words = content.match(/[\p{L}\p{N}]+/gu)?.length ?? 0;
-
-  return Math.max(1, Math.ceil(words / WORDS_PER_MINUTE));
 }
 
 export function formatPublishedAt(value: string): string {

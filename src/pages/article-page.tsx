@@ -1,14 +1,11 @@
-import { ArrowLeft, CalendarDays, Clock } from "lucide-react";
+import { ArrowLeft, CalendarDays } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { Link, useParams } from "react-router-dom";
 import remarkGfm from "remark-gfm";
 
 import { PostsError } from "@/features/articles/components/posts-feedback";
 import { usePost } from "@/features/articles/hooks/use-post";
-import {
-  estimateReadingTime,
-  formatPublishedAt,
-} from "@/features/articles/utils/article-format";
+import { formatPublishedAt } from "@/features/articles/utils/article-format";
 import { getErrorMessage } from "@/services/http";
 
 function PostNotFound() {
@@ -102,11 +99,6 @@ export function ArticlePage() {
           <span className="inline-flex items-center gap-1.5">
             <CalendarDays size={14} aria-hidden="true" />
             {formatPublishedAt(post.createdAt)}
-          </span>
-
-          <span className="inline-flex items-center gap-1.5">
-            <Clock size={14} aria-hidden="true" />
-            {estimateReadingTime(post.content)} min de leitura
           </span>
         </div>
 
